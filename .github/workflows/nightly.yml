@@ -9,7 +9,48 @@ permissions:
   contents: write
 
 jobs:
+  check-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+    steps:
+      - name: Check if commit matches last release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Get the tag name of the most recent release (including prereleases)
+          LAST_TAG=$(gh release list --repo "${{ github.repository }}" --limit 1 --json tagName -q '.[0].tagName')
+
+          if [ -z "$LAST_TAG" ]; then
+            echo "No previous release found. Proceeding with build."
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Resolve the tag to its full commit SHA
+          LAST_COMMIT=$(gh api "repos/${{ github.repository }}/git/refs/tags/${LAST_TAG}" -q '.object.sha')
+          
+          # If the tag is an annotated tag, dereference it to get the underlying commit SHA
+          OBJ_TYPE=$(gh api "repos/${{ github.repository }}/git/refs/tags/${LAST_TAG}" -q '.object.type')
+          if [ "$OBJ_TYPE" = "tag" ]; then
+            LAST_COMMIT=$(gh api "repos/${{ github.repository }}/git/tags/${LAST_COMMIT}" -q '.object.sha')
+          fi
+
+          echo "Last release tag: $LAST_TAG ($LAST_COMMIT)"
+          echo "Current HEAD commit: ${{ github.sha }}"
+
+          if [ "$LAST_COMMIT" = "${{ github.sha }}" ]; then
+            echo "Commit hash is identical to the last release. Cancelling build."
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "New commits detected. Proceeding with build."
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build-linux:
+    needs: check-changes
+    if: needs.check-changes.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -32,7 +73,7 @@ jobs:
       - name: Get latest commit info
         id: commit_info
         run: |
-          COMMIT_MSG=$(git log -10 --pretty=%s)
+          COMMIT_MSG=$(git log -1 --pretty=%s)
           COMMIT_SHORT=$(git rev-parse --short HEAD)
           COMMIT_AUTHOR=$(git log -1 --pretty=%an)
           echo "msg=$COMMIT_MSG" >> "$GITHUB_OUTPUT"
