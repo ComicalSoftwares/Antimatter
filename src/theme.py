@@ -97,6 +97,7 @@ window = """
                 padding-bottom: 4px;
                 border-bottom: 1px solid #1e1e1e;
                 border-top-right-radius: 10px;
+                border-top-left-radius: 10px;
             }
             QTreeView {
                 background-color: #1e1e1e;
@@ -319,7 +320,7 @@ QPushButton {
     color: #f2f2f5;
     border: 1px solid #323236;
     padding: 6px 12px;
-    border-radius: 15px;
+    border-radius: 14px;
 }
 QPushButton:hover {
     background-color: #2f2f33;
@@ -382,8 +383,8 @@ flat_button_style = """
                 color: #cdd6f4;
                 border: none;
                 outline: none;
-                padding: 4px 8px;
-                border-radius: 7px;
+                padding: 8px 8px;
+                border-radius: 14px;
             }
             QToolButton:hover {
                 background-color: #2a2a2e;

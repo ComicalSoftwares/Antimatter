@@ -44,7 +44,7 @@ class IssuesDialog(QDialog):
         
         btn_layout = QHBoxLayout()
         self.refresh_btn = QPushButton("Re-scan")
-        self.refresh_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 15px;")
+        self.refresh_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 14px;")
         self.refresh_btn.clicked.connect(self.run_scan)
         
         hint_lbl = QLabel("Double-click an issue to jump to line")

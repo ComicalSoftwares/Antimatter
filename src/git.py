@@ -92,7 +92,7 @@ class GitManagerDialog(QDialog):
         left_layout.addWidget(self.commit_input)
         
         commit_btn = QPushButton("Commit Staged Changes")
-        commit_btn.setStyleSheet("background-color: #89b4fa; color: #1e1e1e; font-weight: bold; border: none; padding: 6px; border-radius: 15px;")
+        commit_btn.setStyleSheet("background-color: #89b4fa; color: #1e1e1e; font-weight: bold; border: none; padding: 6px; border-radius: 14px;")
         commit_btn.clicked.connect(self.do_commit)
         left_layout.addWidget(commit_btn)
         
@@ -122,7 +122,7 @@ class GitManagerDialog(QDialog):
         layout.addWidget(self.log_browser)
         
         log_btn = QPushButton("Refresh Log")
-        log_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 6px; border-radius: 15px;")
+        log_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 6px; border-radius: 14px;")
         log_btn.clicked.connect(self.refresh_log)
         layout.addWidget(log_btn)
         
