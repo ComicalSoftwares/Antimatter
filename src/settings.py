@@ -15,6 +15,7 @@ DEFAULTS = {
     "auto_indent": True,
     "discord_rpc": True,
     "lsp_enabled": True,
+    "smooth_scrolling": True,
 }
 
 LIMITS = {"font_size": (6, 72), "tab_width": (1, 8)}

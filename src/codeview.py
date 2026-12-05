@@ -2,7 +2,7 @@ import os
 import re
 import asyncio
 import threading
-from PyQt6.QtCore import Qt, QRect, QSize, pyqtSignal, QObject, QTimer
+from PyQt6.QtCore import Qt, QRect, QSize, pyqtSignal, QObject, QTimer, QEasingCurve, QPropertyAnimation
 from PyQt6.QtGui import QColor, QFont, QPainter, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
 from PyQt6.QtWidgets import (
     QWidget, QPlainTextEdit, QTextEdit, QListWidget, QMenu, QHBoxLayout, 
@@ -160,6 +160,12 @@ class AntimatterTextEdit(QPlainTextEdit):
         self._refresh_selections()
         self.verticalScrollBar().setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)
         self.horizontalScrollBar().setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)
+        
+        self.smooth_scrolling = True
+        self._scroll_target = self.verticalScrollBar().value()
+        self._scroll_anim = QPropertyAnimation(self.verticalScrollBar(), b"value", self)
+        self._scroll_anim.setDuration(120)
+        self._scroll_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
 
     @property
     def INDENT(self):
@@ -179,6 +185,7 @@ class AntimatterTextEdit(QPlainTextEdit):
         self.show_line_numbers = s["show_line_numbers"]
         self.highlight_line = s["highlight_line"]
         self.auto_indent = s["auto_indent"]
+        self.smooth_scrolling = s.get("smooth_scrolling", True)
         self._apply_font()
         self.apply_wrap()
         self.line_number_area.setVisible(self.show_line_numbers)
@@ -357,8 +364,23 @@ class AntimatterTextEdit(QPlainTextEdit):
                 self.font_size = max(6, self.font_size - 1)
             self._apply_font()
             event.accept()
-        else:
-            super().wheelEvent(event)
+            return
+
+        delta_y = event.angleDelta().y()
+        if self.smooth_scrolling and delta_y != 0:
+            bar = self.verticalScrollBar()
+            if self._scroll_anim.state() != QPropertyAnimation.State.Running:
+                self._scroll_target = bar.value()
+            step_lines = -(delta_y / 120.0) * 3
+            self._scroll_target = int(max(bar.minimum(), min(bar.maximum(), self._scroll_target + step_lines)))
+            self._scroll_anim.stop()
+            self._scroll_anim.setStartValue(bar.value())
+            self._scroll_anim.setEndValue(self._scroll_target)
+            self._scroll_anim.start()
+            event.accept()
+            return
+
+        super().wheelEvent(event)
 
     def set_search_highlights(self, ranges):
         self._find_ranges = ranges[:500]

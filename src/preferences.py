@@ -32,10 +32,11 @@ class PreferencesDialog(QDialog):
         self.word_wrap = QCheckBox("Word wrap")
         self.show_line_numbers = QCheckBox("Show line numbers")
         self.highlight_line = QCheckBox("Highlight current line")
-        self.auto_indent = QCheckBox("Keep indentation on Enter")
+        self.auto_indent = QCheckBox("Keep indentation on newline")
+        self.smooth_scroll = QCheckBox("Smooth scrolling")
 
-        self.discord_rpc = QCheckBox("Discord Rich Presence")
-        self.lsp_enabled = QCheckBox("Code completions (Python)")
+        self.discord_rpc = QCheckBox("Enable Discord Rich Presence")
+        self.lsp_enabled = QCheckBox("Code completions (Python-only)")
 
         editor_box = QGroupBox("Editor")
         form = QFormLayout(editor_box)
@@ -43,7 +44,7 @@ class PreferencesDialog(QDialog):
         form.addRow("Font size:", self.font_size)
         form.addRow("Tab width:", self.tab_width)
         for box in (self.use_spaces, self.word_wrap, self.show_line_numbers,
-                    self.highlight_line, self.auto_indent):
+                    self.highlight_line, self.auto_indent, self.smooth_scroll):
             form.addRow(box)
 
         integ_box = QGroupBox("Integrations")
@@ -75,6 +76,7 @@ class PreferencesDialog(QDialog):
             "show_line_numbers": self.show_line_numbers,
             "highlight_line": self.highlight_line,
             "auto_indent": self.auto_indent,
+            "smooth_scrolling": self.smooth_scroll,
             "discord_rpc": self.discord_rpc,
             "lsp_enabled": self.lsp_enabled,
         }
