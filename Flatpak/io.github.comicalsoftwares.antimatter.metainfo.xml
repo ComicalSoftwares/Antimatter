@@ -84,6 +84,16 @@
   </screenshots>
 
   <releases>
+  <release version="2.1" date="2026-12-06">
+      <description translate="no">
+        <p>Added smooth scrolling & small UI improvements.</p>
+        <ul>
+          <li>More rounded corners on the UI.</li>
+          <li>Smoother scrolling on the editor.</li>
+          <li>Changing integrations settings now requires restarting the app.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0" date="2026-11-24">
       <description translate="no">
         <p>UI Upgrades and stronger linting</p>
