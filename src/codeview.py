@@ -863,9 +863,10 @@ class AntimatterEditor(QFrame):
         rep = menu.addAction("Replace\tCtrl + R")
         rep.triggered.connect(lambda: self.open_find(True))
         
-        menu.addSeparator()
-        comp_act = menu.addAction("Show Completions")
-        comp_act.triggered.connect(self.show_completions)
+        if self.lsp_enabled:
+            menu.addSeparator()
+            comp_act = menu.addAction("Show Completions")
+            comp_act.triggered.connect(self.show_completions)
         
         menu.exec(self.text.mapToGlobal(pos))
 

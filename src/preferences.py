@@ -1,21 +1,15 @@
 # Preferences dialog
 
 from PyQt6.QtGui import QFont
-from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QFormLayout, QGroupBox, QCheckBox,
-    QSpinBox, QFontComboBox, QDialogButtonBox
-)
+from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QFormLayout, QGroupBox, QCheckBox, QSpinBox, QFontComboBox, QDialogButtonBox, QMessageBox)
 import settings
 import theme
-
-STYLE = theme.settings
-
 
 class PreferencesDialog(QDialog):
     def __init__(self, current, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Preferences")
-        self.setStyleSheet(STYLE)
+        self.setStyleSheet(theme.settings)
         self.setMinimumWidth(440)
         self.result_settings = dict(current)
 
@@ -59,6 +53,7 @@ class PreferencesDialog(QDialog):
         )
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        buttons.accepted.connect(lambda: QMessageBox.warning(self, "Restart Required", "Some changes you just made may not take effect until next restart."))
         buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(
             lambda: self.load_values(settings.DEFAULTS))
 
@@ -66,7 +61,7 @@ class PreferencesDialog(QDialog):
         root.addWidget(editor_box)
         root.addWidget(integ_box)
         root.addWidget(buttons)
-
+        
         self.load_values(current)
 
     def _checkboxes(self):

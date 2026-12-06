@@ -400,9 +400,12 @@ class AntimatterApp(QMainWindow):
             tools_menu.addSeparator()
         else:
             pass
-        tools_menu.addAction("Reset Discord RPC", discord.init_discord)
-        tools_menu.addAction("Set custom Discord RPC Status", discord.custom)
-        tools_menu.addSeparator()
+        if self.settings.get("discord_rpc", True):
+            tools_menu.addAction("Reset Discord RPC", discord.init_discord)
+            tools_menu.addAction("Set custom Discord RPC Status", discord.custom)
+            tools_menu.addSeparator()
+        else:
+            pass
         tools_menu.addAction("Preferences...\tCtrl + ,", self.open_preferences)
         tools_menu.addSeparator()
         tools_menu.addAction("Open official Antimatter Documentation\tF1", util.docs)
