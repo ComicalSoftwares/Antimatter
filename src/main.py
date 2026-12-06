@@ -39,7 +39,7 @@ class AntimatterApp(QMainWindow):
         self.settings = settings.load()
         self.setObjectName("Comical")
         self.setWindowTitle("Comical Antimatter")
-        self.resize(1050, 650)
+        self.resize(1550, 850)
         
         self.copied_path = None
         self.setDockNestingEnabled(True)
