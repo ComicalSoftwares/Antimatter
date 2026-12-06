@@ -32,7 +32,7 @@ A modern, fast and responsive Python/Markdown IDE written in **Python and PyQt6*
 Antimatter is free & open-source ! _(Obviously !)_
 
 ### Latest release:
-- **Windows installer**: (_Stuck on 1.6 because we dropped support for Windows._) [Get here.](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe)
+- **Windows installer**: (_Stuck on 1.6 because we dropped support for Windows. A new maintained installer is in the works._) [Get here.](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe)
 - **Linux**: Version 1.9 - BETA [Get here.](https://github.com/ComicalSoftwares/Antimatter/releases/)
 
 ## Libraries and resources used
