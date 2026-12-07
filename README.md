@@ -4,12 +4,20 @@
 
 # Antimatter
 [![Version](https://img.shields.io/github/v/release/ComicalSoftwares/Antimatter?style=flat-square&color=2b6cb0)](https://github.com/ComicalSoftwares/Antimatter/releases)
-[![Flathub](https://img.shields.io/badge/flathub-available-2b6cb0?style=flat-square&logo=flathub&logoColor=white)](https://flathub.org/en/apps/io.github.comicalsoftwares.antimatter)
-[![License](https://img.shields.io/github/license/ComicalSoftwares/Antimatter?style=flat-square&color=4a5568)](https://github.com/ComicalSoftwares/Antimatter/blob/main/LICENSE.md)
+[![Stars](https://img.shields.io/github/stars/ComicalSoftwares/Antimatter?style=flat-square&color=b7791f)](https://github.com/ComicalSoftwares/Antimatter/stargazers)
+[![Checks](https://img.shields.io/github/check-runs/ComicalSoftwares/Antimatter/main?style=flat-square)](https://github.com/ComicalSoftwares/Antimatter/actions)
 ![Python](https://img.shields.io/badge/python-3.14%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![PyQt6](https://img.shields.io/badge/ui-PyQt6-2f855a?style=flat-square&logo=qt&logoColor=white)
-[![Stars](https://img.shields.io/github/stars/ComicalSoftwares/Antimatter?style=flat-square&color=b7791f)](https://github.com/ComicalSoftwares/Antimatter/stargazers)
-[![Discord](https://img.shields.io/badge/discord-Comical%20Games-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/UubHnUNEc7)
+![IDE](https://img.shields.io/badge/type-IDE-6b46c1?style=flat-square)
+![Markdown](https://img.shields.io/badge/markdown-supported-000000?style=flat-square&logo=markdown&logoColor=white)
+
+[Releases](https://github.com/ComicalSoftwares/Antimatter/releases) · 
+[Flathub](https://flathub.org/en/apps/io.github.comicalsoftwares.antimatter) · 
+[Wiki](https://github.com/ComicalSoftwares/Antimatter/wiki/Quick-Start-Guide) · 
+[Issues](https://github.com/ComicalSoftwares/Antimatter/issues) · 
+[MIT License](https://github.com/ComicalSoftwares/Antimatter/blob/main/LICENSE.md) · 
+[Discord](https://discord.gg/UubHnUNEc7)
+
 
 A modern, fast, and responsive Python/Markdown IDE built using **Python and PyQt6**.
 </div>
@@ -30,9 +38,11 @@ A modern, fast, and responsive Python/Markdown IDE built using **Python and PyQt
 ## Download
 Antimatter is free and open-source under the MIT License.
 
-- **Linux (Flathub)**: Install directly from [Flathub](https://flathub.org/en/apps/io.github.comicalsoftwares.antimatter).
-- **GitHub Releases**: Get latest and nightly builds from [here.](https://github.com/ComicalSoftwares/Antimatter/releases).
-- **Windows (Old)**: An older Windows build (`v.1.6`) is available on [GitHub Releases](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe) while Windows packaging updates are being worked on.
+| Platform | Source | Status / Version | Link |
+| :--- | :--- | :--- | :--- |
+| **Linux** | Flathub | Latest (Recommended) | [Install on Flathub](https://flathub.org/en/apps/io.github.comicalsoftwares.antimatter) |
+| **Linux / Source** | GitHub Releases | Latest & Nightly | [Get Releases](https://github.com/ComicalSoftwares/Antimatter/releases) |
+| **Windows (Old)** | GitHub Releases | `v1.6` (packaging WIP) | [Download Installer](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe) |
 
 ## How does it work ?
 Antimatter heavily relies on these dependencies and first/third-party libraries in order to operate correctly.
