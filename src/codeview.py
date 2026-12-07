@@ -3,12 +3,13 @@ import re
 import asyncio
 import threading
 from PyQt6.QtCore import Qt, QRect, QSize, pyqtSignal, QObject, QTimer, QEasingCurve, QPropertyAnimation
-from PyQt6.QtGui import QColor, QFont, QPainter, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
+from PyQt6.QtGui import QColor, QPainter, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextDocument, QTextFormat
 from PyQt6.QtWidgets import (
-    QWidget, QPlainTextEdit, QTextEdit, QListWidget, QMenu, QHBoxLayout, 
+    QWidget, QPlainTextEdit, QTextEdit, QListWidget, QMenu, QHBoxLayout,
     QFrame, QVBoxLayout, QLabel, QLineEdit, QToolButton
 )
 from lsp import LspClient
+from i18n import t
 import theme
 import builtins
 import keyword
@@ -27,6 +28,7 @@ _TOKEN = re.compile("|".join([
     r"(?P<num>\b(?:0[xX][\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(?:\d[\d_]*\.?[\d_]*|\.\d[\d_]*)(?:[eE][+-]?\d+)?[jJ]?))",
     r"(?P<word>[A-Za-z_]\w*)",
 ]))
+
 
 class LineNumberArea(QWidget):
     def __init__(self, editor):
@@ -109,10 +111,14 @@ class MarkdownHighlighter(QSyntaxHighlighter):
         def fmt(color, bold=False, italic=False, underline=False, bg=None):
             f = QTextCharFormat()
             f.setForeground(QColor(color))
-            if bold: f.setFontWeight(700)
-            if italic: f.setFontItalic(True)
-            if underline: f.setFontUnderline(True)
-            if bg: f.setBackground(QColor(bg))
+            if bold:
+                f.setFontWeight(700)
+            if italic:
+                f.setFontItalic(True)
+            if underline:
+                f.setFontUnderline(True)
+            if bg:
+                f.setBackground(QColor(bg))
             return f
 
         self.rules.append((re.compile(r"^#{1,6}\s+.*$"), fmt("#61afef", bold=True)))
@@ -160,7 +166,7 @@ class AntimatterTextEdit(QPlainTextEdit):
         self._refresh_selections()
         self.verticalScrollBar().setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)
         self.horizontalScrollBar().setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)
-        
+
         self.smooth_scrolling = True
         self._scroll_target = self.verticalScrollBar().value()
         self._scroll_anim = QPropertyAnimation(self.verticalScrollBar(), b"value", self)
@@ -175,7 +181,7 @@ class AntimatterTextEdit(QPlainTextEdit):
         wrap = self.is_markdown or self.word_wrap
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth if wrap
                          else QPlainTextEdit.LineWrapMode.NoWrap)
-                         
+
     def apply_settings(self, s):
         self.font_family = s["font_family"]
         self.font_size = s["font_size"]
@@ -230,7 +236,6 @@ class AntimatterTextEdit(QPlainTextEdit):
 
         super().keyPressEvent(event)
 
-
     def _smart_newline(self):
         cursor = self.textCursor()
         before = cursor.block().text()[:cursor.positionInBlock()]
@@ -242,7 +247,7 @@ class AntimatterTextEdit(QPlainTextEdit):
         cursor.insertText("\n" + indent)
         self.setTextCursor(cursor)
         self.ensureCursorVisible()
-    
+
     def _selected_blocks(self):
         cursor = self.textCursor()
         doc = self.document()
@@ -258,7 +263,7 @@ class AntimatterTextEdit(QPlainTextEdit):
                 break
             block = block.next()
         return blocks
-    
+
     def _shift_lines(self, indent):
         blocks = self._selected_blocks()
         edit = QTextCursor(self.document())
@@ -275,7 +280,7 @@ class AntimatterTextEdit(QPlainTextEdit):
                     c.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor, n)
                     c.removeSelectedText()
         edit.endEditBlock()
-    
+
     def _toggle_comment(self):
         prefix = self.comment_prefix
         blocks = [b for b in self._selected_blocks() if b.text().strip()]
@@ -298,7 +303,7 @@ class AntimatterTextEdit(QPlainTextEdit):
                 c.setPosition(block.position() + min_indent)
                 c.insertText(prefix + " ")
         edit.endEditBlock()
-    
+
     def _apply_font(self):
         f = theme.mono_font(self.font_size)
         f.setFamilies([self.font_family] + theme.MONO_FAMILIES)
@@ -388,7 +393,7 @@ class AntimatterTextEdit(QPlainTextEdit):
 
     _OPEN = {"(": ")", "[": "]", "{": "}"}
     _CLOSE = {v: k for k, v in _OPEN.items()}
-    
+
     def _bracket_pair(self):
         doc = self.document()
         pos = self.textCursor().position()
@@ -413,10 +418,10 @@ class AntimatterTextEdit(QPlainTextEdit):
                     if depth == 0:
                         return [p, i]
         return []
-    
+
     def _refresh_selections(self):
         sels = []
-    
+
         if self.highlight_line:
             line = QTextEdit.ExtraSelection()
             line.format.setBackground(QColor(theme.CURRENT_LINE))
@@ -425,7 +430,7 @@ class AntimatterTextEdit(QPlainTextEdit):
             c.clearSelection()
             line.cursor = c
             sels.append(line)
-    
+
         for pos in self._bracket_pair():
             s = QTextEdit.ExtraSelection()
             c = QTextCursor(self.document())
@@ -434,7 +439,7 @@ class AntimatterTextEdit(QPlainTextEdit):
             s.cursor = c
             s.format.setBackground(QColor(theme.BRACKET))
             sels.append(s)
-    
+
         for start, end in getattr(self, "_find_ranges", []):
             s = QTextEdit.ExtraSelection()
             c = QTextCursor(self.document())
@@ -443,7 +448,7 @@ class AntimatterTextEdit(QPlainTextEdit):
             s.cursor = c
             s.format.setBackground(QColor("#313244"))
             sels.append(s)
-    
+
         self.setExtraSelections(sels)
 
 
@@ -457,13 +462,13 @@ class FindBar(QFrame):
         outer.setSpacing(4)
 
         row1 = QHBoxLayout()
-        self.find = QLineEdit(placeholderText="Find")
+        self.find = QLineEdit(placeholderText=t("find.placeholder"))
         self.count = QLabel("")
         self.count.setMinimumWidth(70)
-        self.case = QToolButton(text="Aa", checkable=True, toolTip="Match case")
-        prev = QToolButton(text="↑", toolTip="Previous (Shift+Enter)")
-        nxt = QToolButton(text="↓", toolTip="Next (Enter)")
-        close = QToolButton(text="×", toolTip="Close (Esc)")
+        self.case = QToolButton(text="Aa", checkable=True, toolTip=t("find.match_case"))
+        prev = QToolButton(text="↑", toolTip=t("find.prev"))
+        nxt = QToolButton(text="↓", toolTip=t("find.next"))
+        close = QToolButton(text="×", toolTip=t("find.close"))
 
         for btn in (self.case, prev, nxt, close):
             btn.setStyleSheet(theme.flat_button_style)
@@ -475,8 +480,8 @@ class FindBar(QFrame):
         self.row2 = QWidget()
         r2 = QHBoxLayout(self.row2)
         r2.setContentsMargins(0, 0, 0, 0)
-        self.repl = QLineEdit(placeholderText="Replace with")
-        b_rep, b_all = QToolButton(text="Replace"), QToolButton(text="Replace all")
+        self.repl = QLineEdit(placeholderText=t("find.replace_placeholder"))
+        b_rep, b_all = QToolButton(text=t("find.replace")), QToolButton(text=t("find.replace_all"))
         for btn in (b_rep, b_all):
             btn.setStyleSheet(theme.flat_button_style)
 
@@ -534,7 +539,7 @@ class AntimatterEditor(QFrame):
         super().__init__(parent)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet("background-color: #19191a; ")
-        
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
@@ -557,14 +562,14 @@ class AntimatterEditor(QFrame):
         self.loop = asyncio.new_event_loop()
         self.lsp_signals = LspSignals()
         self.lsp_signals.completions_ready.connect(self._display_popup)
-        
+
         threading.Thread(target=self._run_async_loop, daemon=True).start()
 
         self.text.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.text.customContextMenuRequested.connect(self._show_context_menu)
         self.text.textChanged.connect(self._on_text_changed)
         self.text.document().contentsChanged.connect(self._on_document_changed)
-        
+
         self.text.installEventFilter(self)
         self.text.viewport().installEventFilter(self)
         self.text.verticalScrollBar().valueChanged.connect(self._close_popup)
@@ -577,7 +582,7 @@ class AntimatterEditor(QFrame):
         if self.lsp.running:
             asyncio.run_coroutine_threadsafe(
                 self.lsp.did_change(self.text.toPlainText()), self.loop)
-                
+
     def apply_settings(self, s):
         self.text.apply_settings(s)
         self.lsp_enabled = s["lsp_enabled"]
@@ -642,8 +647,10 @@ class AntimatterEditor(QFrame):
             self.text.centerCursor()
         cur = self.text.textCursor().selectionStart()
         idx = next((i + 1 for i, m in enumerate(matches) if m[0] == cur), 0)
-        self.findbar.count.setText("" if not self.findbar.find.text() else
-                                   ("No results" if not matches else f"{idx or '–'} / {len(matches)}"))
+        self.findbar.count.setText(
+            "" if not self.findbar.find.text() else
+            (t("find.no_results") if not matches else f"{idx or '–'} / {len(matches)}")
+        )
         self.findbar.find.setStyleSheet("border-color: #f38ba8;" if self.findbar.find.text() and not matches else "")
 
     def step_find(self, backwards):
@@ -672,7 +679,7 @@ class AntimatterEditor(QFrame):
         text = self.findbar.find.text()
         if not text:
             return
-            
+
         content = self.text.toPlainText()
         repl_text = self.findbar.repl.text()
 
@@ -684,9 +691,9 @@ class AntimatterEditor(QFrame):
             matches = pattern.findall(content)
             n = len(matches)
             new_content = pattern.sub(repl_text, content)
-            
+
         if n == 0:
-            self.findbar.count.setText("No results")
+            self.findbar.count.setText(t("find.no_results"))
             return
 
         cursor = self.text.textCursor()
@@ -704,8 +711,7 @@ class AntimatterEditor(QFrame):
             cursor.setPosition(min(pos, max_len))
         self.text.setTextCursor(cursor)
 
-        self.findbar.count.setText(f"{n} replaced")
-
+        self.findbar.count.setText(t("find.replaced", count=n))
         self.findbar.close_bar()
 
     def eventFilter(self, obj, event):
@@ -725,7 +731,7 @@ class AntimatterEditor(QFrame):
                 if event.modifiers() == Qt.KeyboardModifier.ControlModifier and key == Qt.Key.Key_Space:
                     self.show_completions()
                     return True
-    
+
                 if popup_open:
                     if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Tab, Qt.Key.Key_Space):
                         item = self.comp_popup.currentItem()
@@ -743,7 +749,7 @@ class AntimatterEditor(QFrame):
                         return True
                     if key not in (Qt.Key.Key_Shift, Qt.Key.Key_Control, Qt.Key.Key_Alt, Qt.Key.Key_Meta):
                         self.comp_popup.close()
-    
+
         return super().eventFilter(obj, event)
 
     def _run_async_loop(self):
@@ -760,12 +766,12 @@ class AntimatterEditor(QFrame):
 
         self._current_file_path = file_path
         root_path = os.path.dirname(os.path.abspath(file_path))
-        text = self.text.toPlainText()
+        text_content = self.text.toPlainText()
 
         async def init_sequence():
             await self.lsp.stop()
             if await self.lsp.start("python", root_path):
-                await self.lsp.did_open(file_path, text)
+                await self.lsp.did_open(file_path, text_content)
 
         asyncio.run_coroutine_threadsafe(init_sequence(), self.loop)
 
@@ -800,10 +806,10 @@ class AntimatterEditor(QFrame):
         self._close_popup()
         if self.comp_popup:
             self.comp_popup.deleteLater()
-    
+
         self._current_completions = completions
         viewport = self.text.viewport()
-    
+
         popup = QListWidget(viewport)
         popup.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         popup.setStyleSheet(theme.popup)
@@ -811,7 +817,7 @@ class AntimatterEditor(QFrame):
             popup.addItem(f" {item['label']} ")
         popup.setCurrentRow(0)
         popup.itemClicked.connect(lambda item: self._apply_completion(item.text().strip()))
-    
+
         rect = self.text.cursorRect()
         width = 280
         height = min(200, popup.sizeHintForRow(0) * min(len(completions), 8) + 6)
@@ -819,15 +825,15 @@ class AntimatterEditor(QFrame):
         y = rect.bottom() + 2
         if y + height > viewport.height():
             y = max(0, rect.top() - height - 2)
-    
+
         popup.setGeometry(x, y, width, height)
         popup.show()
         popup.raise_()
         self.comp_popup = popup
-    
+
     def _apply_completion(self, label):
         insert_text = next(
-        (c["insert"] for c in self._current_completions if c["label"] == label), label)
+            (c["insert"] for c in self._current_completions if c["label"] == label), label)
 
         cursor = self.text.textCursor()
         cursor.select(QTextCursor.SelectionType.WordUnderCursor)
@@ -846,28 +852,28 @@ class AntimatterEditor(QFrame):
         menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         menu.setStyleSheet(theme.context_menu)
 
-        copy_act = menu.addAction("Copy\tCtrl + C")
+        copy_act = menu.addAction(t("term.copy"))
         copy_act.triggered.connect(self.text.copy)
-        cut_act = menu.addAction("Cut\tCtrl + X")
+        cut_act = menu.addAction(t("term.cut"))
         cut_act.triggered.connect(self.text.cut)
-        paste_act = menu.addAction("Paste\tCtrl + V")
+        paste_act = menu.addAction(t("term.paste"))
         paste_act.triggered.connect(self.text.paste)
-        
+
         menu.addSeparator()
-        select_act = menu.addAction("Select All\tCtrl + A")
+        select_act = menu.addAction(t("term.select_all"))
         select_act.triggered.connect(self.text.selectAll)
-        
+
         menu.addSeparator()
-        find = menu.addAction("Find\tCtrl + F")
+        find = menu.addAction(t("ctx.find"))
         find.triggered.connect(lambda: self.open_find(False))
-        rep = menu.addAction("Replace\tCtrl + R")
+        rep = menu.addAction(t("ctx.replace"))
         rep.triggered.connect(lambda: self.open_find(True))
-        
+
         if self.lsp_enabled:
             menu.addSeparator()
-            comp_act = menu.addAction("Show Completions")
+            comp_act = menu.addAction(t("ctx.completions"))
             comp_act.triggered.connect(self.show_completions)
-        
+
         menu.exec(self.text.mapToGlobal(pos))
 
     def get(self, start="0.0", end="end-1c"):

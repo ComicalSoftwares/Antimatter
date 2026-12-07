@@ -1,5 +1,3 @@
-# Antimatter's utilities module
-
 import json
 import webbrowser
 import platform
@@ -11,39 +9,42 @@ from PyQt6.QtGui import QIcon, QPixmap, QColor
 from PyQt6.QtWidgets import QFileDialog, QMessageBox, QDialog, QVBoxLayout, QPushButton, QLabel, QGraphicsColorizeEffect, QTextBrowser
 from pathlib import Path
 from PyQt6.QtCore import Qt
+from i18n import t
 import html
 import theme
 
-CURRENT_VERSION = "2.1 | BETA" # We moving so fast..
+CURRENT_VERSION = "2.1 | BETA"
 BASE_DIR = Path(__file__).resolve().parent
 
+
 def project():
-    folder = QFileDialog.getExistingDirectory(None, "Choose project folder")
+    folder = QFileDialog.getExistingDirectory(None, t("util.venv.choose"))
     if folder:
         try:
             print(f"Folder: {folder}")
             py_bin = "python" if platform.system() == "Windows" else "python3"
             subprocess.run([py_bin, "-m", "venv", ".venv"], cwd=folder, check=True)
-            
-            QMessageBox.information(None, "Done", "Project .venv configured successfully!")
+            QMessageBox.information(None, t("util.venv.done_title"), t("util.venv.done_body"))
         except Exception as e:
-            QMessageBox.critical(None, "Error", f"Couldn't configure project: \n{e}")
+            QMessageBox.critical(None, t("common.error"), t("util.venv.err_cmd", err=e))
     else:
-        QMessageBox.critical(None, "Error", "Couldn't configure project: Invalid Directory")
+        QMessageBox.critical(None, t("common.error"), t("util.venv.err_dir"))
+
 
 def docs():
     webbrowser.open("https://comicalsoftwares.github.io/Antimatter/#docs/Quick-Start-Guide")
+
 
 def update():
     update_url = "https://api.github.com/repos/ComicalSoftwares/Antimatter/releases/latest"
     try:
         with urllib.request.urlopen(update_url, timeout=10) as resp:
             if resp.status != 200:
-                QMessageBox.critical(None, "Update", f"Couldn't check for updates (HTTP {resp.status}).")
+                QMessageBox.critical(None, t("util.update.title"), t("util.update.http_err", status=resp.status))
                 return
             data = json.load(resp)
     except Exception as e:
-        QMessageBox.critical(None, "Update check failed", f"Failed to check for updates: \n{e}")
+        QMessageBox.critical(None, t("util.update.fail_title"), t("util.update.fail_body", err=e))
         return
 
     latest_tag = data.get("tag_name") or data.get("name") or ""
@@ -56,26 +57,28 @@ def update():
         L = max(len(a), len(b))
         a += [0] * (L - len(a))
         b += [0] * (L - len(b))
-        if a == b: return 0
+        if a == b:
+            return 0
         return 1 if a > b else -1
 
     if not latest_version_nums:
-        res = QMessageBox.question(None, "Update check failed", "Couldn't fetch latest release version. Do you want to check the Github repository instead ?")
+        res = QMessageBox.question(None, t("util.update.fail_title"), t("util.update.fallback_q"))
         if res == QMessageBox.StandardButton.Yes:
             webbrowser.open(data.get("html_url", "https://github.com/ComicalSoftwares/Antimatter"))
         return
 
     compare = cmp_ver(latest_version_nums, current_version_nums)
     if compare <= 0:
-        QMessageBox.information(None, "Update", "Antimatter is up-to-date.")
+        QMessageBox.information(None, t("util.update.title"), t("util.update.up_to_date"))
     else:
         release_name = data.get("name") or latest_tag
-        QMessageBox.information(None, "Update available", f"Version {release_name} is available for download.")
+        QMessageBox.information(None, t("util.update.avail_title"), t("util.update.avail_body", ver=release_name))
+
 
 def about_window(content, is_html=False):
     dlg = QDialog()
     dlg.resize(650, 550)
-    dlg.setWindowTitle("About Antimatter")
+    dlg.setWindowTitle(t("util.about.title"))
     dlg.setStyleSheet("background-color: #363636; color: purple;")
     layout = QVBoxLayout(dlg)
     icon_path = str(BASE_DIR / "AppIcon.png")
@@ -91,9 +94,9 @@ def about_window(content, is_html=False):
         logo_label.setGraphicsEffect(effect)
     logo_label.setStyleSheet("background: transparent;")
     logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    btn1 = QPushButton("Close", dlg)
+    btn1 = QPushButton(t("common.close"), dlg)
     btn1.setStyleSheet(theme.btn)
-    btn2 = QPushButton("Visit the Github repository", dlg)
+    btn2 = QPushButton(t("util.about.repo"), dlg)
     btn2.setStyleSheet(theme.btn)
     title_label = QLabel("Comical Antimatter")
     title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -101,7 +104,7 @@ def about_window(content, is_html=False):
     footer_label = QLabel(f"v.{CURRENT_VERSION}")
     footer_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
     footer_label.setStyleSheet("color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;")
-    footer_label2 = QLabel("This project is open-source and licensed under the MIT license.")
+    footer_label2 = QLabel(t("util.about.license"))
     footer_label2.setAlignment(Qt.AlignmentFlag.AlignCenter)
     footer_label2.setStyleSheet("color: white; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;")
     about_text = QTextBrowser(dlg)
@@ -109,7 +112,7 @@ def about_window(content, is_html=False):
         about_text.setHtml(content)
     else:
         about_text.setPlainText(content)
-        
+
     about_text.setReadOnly(True)
     about_text.setStyleSheet("background-color: #19191a; border-radius: 15px; font-family: 'Consolas', 'Cantarell'; font-size: 15px; color: #cdd6f4;")
     btn1.clicked.connect(dlg.accept)
@@ -124,6 +127,7 @@ def about_window(content, is_html=False):
         layout.addWidget(btn, alignment=Qt.AlignmentFlag.AlignHCenter)
     dlg.exec()
 
+
 def about():
     info = str(BASE_DIR / "about.txt")
     try:
@@ -133,13 +137,13 @@ def about():
         formatted_lines = []
         for line in content.splitlines():
             safe_line = html.escape(line)
-            
+
             if line.startswith("D"):
-                formatted_lines.append(f'<font color="#a6e3a1"><b>- Developed by Project owner:</b></font> {safe_line[1:]}')
+                formatted_lines.append(f'<font color="#a6e3a1"><b>{t("util.about.dev")}</b></font> {safe_line[1:]}')
             elif line.startswith("C"):
-                formatted_lines.append(f'<font color="#a6e3a1"><b>- Co-developed by contributor:</b></font> {safe_line[1:]}')
+                formatted_lines.append(f'<font color="#a6e3a1"><b>{t("util.about.contrib")}</b></font> {safe_line[1:]}')
             elif line.startswith("T"):
-                formatted_lines.append(f'<font color="#f38ba8"><b>- Translated by:</b></font> {safe_line[1:]}')
+                formatted_lines.append(f'<font color="#f38ba8"><b>{t("util.about.trans")}</b></font> {safe_line[1:]}')
             else:
                 formatted_lines.append(f'<font color="#cdd6f4">{safe_line}</font>')
 

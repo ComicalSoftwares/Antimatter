@@ -5,6 +5,7 @@ from pathlib import Path
 from PyQt6.QtCore import QStandardPaths
 
 DEFAULTS = {
+    "language": "en",
     "font_family": "Consolas",
     "font_size": 12,
     "tab_width": 4,

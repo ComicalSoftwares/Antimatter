@@ -10,10 +10,8 @@ from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout,
     QTabWidget, QFileDialog, QMessageBox, QPushButton, QTreeView,
     QDockWidget, QMenu, QInputDialog, QStackedWidget,
-    QGraphicsColorizeEffect, QLabel)
-
-# Anything imported here are the custom modules that
-# Antimatter depends on..
+    QGraphicsColorizeEffect, QLabel
+)
 
 import codeview
 import task
@@ -22,28 +20,26 @@ import terminal
 import git
 import discord
 from issues import IssuesDialog
+from i18n import t, set_language
 import theme
 import settings
 import preferences
 
-# Make Antimatter find out its parent directory
-# so it can load its own stuff
 BASE_DIR = util.BASE_DIR
 icon_path = str(BASE_DIR / "AppIcon.png")
 
-# The main app window and it's core functions
 
 class AntimatterApp(QMainWindow):
     def __init__(self):
         super().__init__()
         self.settings = settings.load()
+        set_language(self.settings["language"])
+
         self.setObjectName("Comical")
-        self.setWindowTitle("Comical Antimatter")
         self.resize(1550, 850)
-        
+
         self.copied_path = None
         self.setDockNestingEnabled(True)
-
         self.setStyleSheet(theme.window)
 
         if os.path.exists(icon_path):
@@ -57,7 +53,6 @@ class AntimatterApp(QMainWindow):
         self.central_layout.setContentsMargins(0, 0, 0, 0)
         self.central_layout.setSpacing(0)
 
-        # Stacked Widget to toggle between Welcome Screen and Editor Tabs
         self.stack = QStackedWidget()
         self.central_layout.addWidget(self.stack)
 
@@ -78,59 +73,55 @@ class AntimatterApp(QMainWindow):
         logo_label.setStyleSheet("background: transparent;")
         logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        title_label = QLabel("Welcome to Antimatter")
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title_label.setStyleSheet("color: white; font-family: 'Consolas', 'Cantarell'; font-size: 30px; font-weight: bold; background: transparent;")
+        self.title_label = QLabel(t("welcome.title"))
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title_label.setStyleSheet("color: white; font-family: 'Consolas', 'Cantarell'; font-size: 30px; font-weight: bold; background: transparent;")
 
         center_container = QWidget()
         center_container.setStyleSheet("background: transparent;")
         center_layout = QVBoxLayout(center_container)
         center_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
         center_layout.setSpacing(12)
-        start_label = QLabel("To get started, open a project/file.", center_container)
-        start_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        start_label.setStyleSheet("color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 15px; font-weight: bold; background: transparent;")
-        
+        self.start_label = QLabel(t("welcome.subtitle"), center_container)
+        self.start_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.start_label.setStyleSheet("color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 15px; font-weight: bold; background: transparent;")
+
         center_layout.addWidget(logo_label)
-        center_layout.addWidget(title_label)
-        center_layout.addWidget(start_label)
+        center_layout.addWidget(self.title_label)
+        center_layout.addWidget(self.start_label)
         center_layout.addSpacing(8)
 
         welcome_layout.addStretch()
         welcome_layout.addWidget(center_container)
         welcome_layout.addStretch()
 
-        footer_label = QLabel(f"v.{util.CURRENT_VERSION}")
-        footer_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        footer_label.setStyleSheet("color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;")
-        footer_label2 = QLabel("Developed by Comical | This project is open-source & licensed under the MIT license.")
-        footer_label2.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        footer_label2.setStyleSheet("color: white; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;")
-        welcome_layout.addWidget(footer_label)
-        welcome_layout.addWidget(footer_label2)
+        self.footer_label = QLabel(f"v.{util.CURRENT_VERSION}")
+        self.footer_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.footer_label.setStyleSheet("color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;")
+        self.footer_label2 = QLabel(t("welcome.footer"))
+        self.footer_label2.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.footer_label2.setStyleSheet("color: white; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;")
+        welcome_layout.addWidget(self.footer_label)
+        welcome_layout.addWidget(self.footer_label2)
 
         self.stack.addWidget(self.welcome_widget)
 
         # File System Viewer
         self.file_model = QFileSystemModel()
         self.tree = QTreeView()
-        self.tree.setModel(None)  # So we can force user to chose a folder, which will allow the git module to
-                                  # be able to get the folder's abs path so it can finally manage it.
+        self.tree.setModel(None)
         self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self._show_tree_context_menu)
         self.tree.header().hide()
         self.tree.doubleClicked.connect(self._on_tree_double_clicked)
-        
+
         self.project_root = None
 
         for col in range(1, 4):
             self.tree.setColumnHidden(col, True)
 
-        self.tree.header().hide()
-        self.tree.doubleClicked.connect(self._on_tree_double_clicked)
-
         # File Dock Sidebar
-        self.sidebar_dock = QDockWidget("File Manager", self)
+        self.sidebar_dock = QDockWidget(t("dock.file_manager"), self)
         self.sidebar_dock.setWidget(self.tree)
         self.sidebar_dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable | QDockWidget.DockWidgetFeature.DockWidgetMovable)
         self.sidebar_dock.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
@@ -150,7 +141,7 @@ class AntimatterApp(QMainWindow):
         self.terminal_container = QWidget()
         term_layout = QVBoxLayout(self.terminal_container)
         term_layout.setContentsMargins(5, 5, 5, 5)
-        
+
         self.terminal_widget = terminal.AntimatterTerminal(self)
         term_layout.addWidget(self.terminal_widget)
 
@@ -159,10 +150,29 @@ class AntimatterApp(QMainWindow):
 
         self.sidebar_was_visible = True
 
+        self._update_window_title()
         self._setup_menubar()
         self._setup_shortcuts()
         self.handle_startup_arguments()
-    
+
+    def _update_window_title(self):
+        if self.project_root:
+            name = os.path.basename(self.project_root.rstrip(os.sep)) or self.project_root
+            self.sidebar_dock.setWindowTitle(t("dock.file_manager_project", name=name))
+            self.setWindowTitle(f"{name} - Comical Antimatter")
+        else:
+            self.sidebar_dock.setWindowTitle(t("dock.file_manager"))
+            self.setWindowTitle("Comical Antimatter")
+        self.sidebar_dock.toggleViewAction().setText(t("dock.file_manager"))
+
+    def retranslate_ui(self):
+        set_language(self.settings["language"])
+        self.title_label.setText(t("welcome.title"))
+        self.start_label.setText(t("welcome.subtitle"))
+        self.footer_label2.setText(t("welcome.footer"))
+        self._update_window_title()
+        self._setup_menubar()
+
     def handle_startup_arguments(self):
         if len(sys.argv) > 1:
             for arg in sys.argv[1:]:
@@ -173,6 +183,7 @@ class AntimatterApp(QMainWindow):
                     parent_dir = str(Path(resolved_path).parent)
                     self.load_project_folder(parent_dir)
                     self.open_file_by_path(resolved_path)
+
     def load_project_folder(self, folder):
         self.project_root = folder
         self.file_model.setRootPath(folder)
@@ -180,14 +191,10 @@ class AntimatterApp(QMainWindow):
         self.tree.setRootIndex(self.file_model.index(folder))
         for col in range(1, 4):
             self.tree.setColumnHidden(col, True)
-    
-        name = os.path.basename(folder.rstrip(os.sep)) or folder
-        self.sidebar_dock.setWindowTitle(f"{name} | File Manager")
-        self.setWindowTitle(f"{name} - Comical Antimatter")
-        self.sidebar_dock.toggleViewAction().setText("File Manager")
+        self._update_window_title()
 
     def open_project_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, "Open Project Folder", QDir.homePath())
+        folder = QFileDialog.getExistingDirectory(self, t("dialog.open_folder"), QDir.homePath())
         if folder:
             self.load_project_folder(folder)
             self.sidebar_dock.show()
@@ -205,8 +212,8 @@ class AntimatterApp(QMainWindow):
         menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         menu.setStyleSheet(theme.context_menu)
 
-        act_new_file = menu.addAction("New File")
-        act_new_folder = menu.addAction("New Folder")
+        act_new_file = menu.addAction(t("tree.new_file"))
+        act_new_folder = menu.addAction(t("tree.new_folder"))
         menu.addSeparator()
 
         act_copy = None
@@ -216,20 +223,20 @@ class AntimatterApp(QMainWindow):
         act_delete = None
 
         if index.isValid():
-            act_copy = menu.addAction("Copy")
-            act_duplicate = menu.addAction("Duplicate")
+            act_copy = menu.addAction(t("tree.copy"))
+            act_duplicate = menu.addAction(t("tree.duplicate"))
 
         target_folder = path if is_dir else str(Path(path).parent)
         if self.copied_path and os.path.exists(self.copied_path):
-            act_paste = menu.addAction("Paste")
+            act_paste = menu.addAction(t("tree.paste"))
 
         if index.isValid():
             menu.addSeparator()
-            act_rename = menu.addAction("Rename")
-            act_delete = menu.addAction("Delete")
+            act_rename = menu.addAction(t("tree.rename"))
+            act_delete = menu.addAction(t("tree.delete"))
 
         menu.addSeparator()
-        act_reveal = menu.addAction("Show in System's File Manager")
+        act_reveal = menu.addAction(t("tree.show_in_explorer"))
 
         action = menu.exec(self.tree.viewport().mapToGlobal(position))
 
@@ -251,29 +258,29 @@ class AntimatterApp(QMainWindow):
             self._tree_show_in_explorer(path or target_folder)
 
     def _tree_create_file(self, parent_dir):
-        name, ok = QInputDialog.getText(self, "New File", "Give your new file a name with an extension (e.g: test.py):")
+        name, ok = QInputDialog.getText(self, t("tree.new_file"), t("tree.new_file.prompt"))
         if ok and name.strip():
             target = os.path.join(parent_dir, name.strip())
             try:
-                open(target, "w", encoding="utf-8")
+                open(target, "w", encoding="utf-8").close()
             except Exception as e:
-                QMessageBox.critical(self, "Something went really wrong", f"Couldn't create file for the following reason:\n{e}")
+                QMessageBox.critical(self, t("common.error"), t("tree.err.create_file", err=e))
 
     def _tree_create_folder(self, parent_dir):
-        name, ok = QInputDialog.getText(self, "New Folder", "Give your new folder a name:")
+        name, ok = QInputDialog.getText(self, t("tree.new_folder"), t("tree.new_folder.prompt"))
         if ok and name.strip():
             target = os.path.join(parent_dir, name.strip())
             try:
                 os.makedirs(target, exist_ok=True)
             except Exception as e:
-                QMessageBox.critical(self, "uh oh", f"Can't create folder for this reason:\n{e}")
+                QMessageBox.critical(self, t("common.error"), t("tree.err.create_folder", err=e))
 
     def _tree_paste_item(self, target_folder):
         if not self.copied_path or not os.path.exists(self.copied_path):
             return
         src = Path(self.copied_path)
         dest = Path(target_folder) / src.name
-        
+
         counter = 1
         while dest.exists():
             dest = Path(target_folder) / f"{src.stem}_copy{counter}{src.suffix}"
@@ -285,13 +292,13 @@ class AntimatterApp(QMainWindow):
             else:
                 shutil.copy2(src, dest)
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to paste element:\n{e}")
+            QMessageBox.critical(self, t("common.error"), t("tree.err.paste", err=e))
 
     def _tree_duplicate_item(self, path):
         src = Path(path)
         parent = src.parent
         dest = parent / f"{src.stem}_copy{src.suffix}"
-        
+
         counter = 1
         while dest.exists():
             dest = parent / f"{src.stem}_copy{counter}{src.suffix}"
@@ -303,21 +310,21 @@ class AntimatterApp(QMainWindow):
             else:
                 shutil.copy2(src, dest)
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to duplicate:\n{e}")
+            QMessageBox.critical(self, t("common.error"), t("tree.err.duplicate", err=e))
 
     def _tree_rename_item(self, old_path):
         p = Path(old_path)
-        new_name, ok = QInputDialog.getText(self, "Rename", "New Name:", text=p.name)
+        new_name, ok = QInputDialog.getText(self, t("tree.rename"), t("tree.rename.prompt"), text=p.name)
         if ok and new_name.strip() and new_name.strip() != p.name:
             new_path = p.parent / new_name.strip()
             try:
                 os.rename(old_path, new_path)
             except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed to rename:\n{e}")
+                QMessageBox.critical(self, t("common.error"), t("tree.err.rename", err=e))
 
     def _tree_delete_item(self, path):
         reply = QMessageBox.question(
-            self, "Confirm Delete", f"Are you sure you want to delete:\n{path}?",
+            self, t("tree.delete.title"), t("tree.delete.body", path=path),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
         if reply == QMessageBox.StandardButton.Yes:
@@ -327,16 +334,13 @@ class AntimatterApp(QMainWindow):
                 else:
                     os.remove(path)
             except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed to delete item:\n{e}")
+                QMessageBox.critical(self, t("common.error"), t("tree.err.delete", err=e))
 
     def _tree_show_in_explorer(self, path):
         if platform.system() == "Windows":
             subprocess.run(["explorer", "/select,", os.path.normpath(path)])
         else:
-            if os.path.isfile(path):
-                parent_dir = os.path.dirname(path)
-            else:
-                parent_dir = path
+            parent_dir = os.path.dirname(path) if os.path.isfile(path) else path
             QDesktopServices.openUrl(QUrl.fromLocalFile(parent_dir))
 
     def _on_tree_double_clicked(self, index):
@@ -355,67 +359,55 @@ class AntimatterApp(QMainWindow):
             with open(path, "r", encoding="utf-8") as f:
                 content = f.read()
         except Exception as e:
-            QMessageBox.critical(self, "Open Error", f"Could not open file:\n{e}")
+            QMessageBox.critical(self, t("dialog.open_error.title"), t("dialog.open_error.body", err=e))
             return
 
         filename = Path(path).name
         self.create_new_tab(title=filename, content=content, file_path=path)
 
-    
-    # Top menubar (For file/View/Task and that other stuff)
-
     def _setup_menubar(self):
         menubar = self.menuBar()
+        menubar.clear()
         menubar.setStyleSheet(theme.menubar)
 
-        file_menu = menubar.addMenu("File")
-        file_menu.addAction("New File\tCtrl + N", self.new_file)
-        file_menu.addAction("Open File\tCtrl + O", self.open_file)
-        file_menu.addAction("Open Project Folder\tCtrl + Shift + O", self.open_project_folder)
+        file_menu = menubar.addMenu(t("menu.file"))
+        file_menu.addAction(t("menu.file.new"), self.new_file)
+        file_menu.addAction(t("menu.file.open"), self.open_file)
+        file_menu.addAction(t("menu.file.open_folder"), self.open_project_folder)
         file_menu.addSeparator()
-        file_menu.addAction("Save\tCtrl + S", self.save_file)
-        file_menu.addAction("Save As\tCtrl + Shift + S", self.save_file_as)
+        file_menu.addAction(t("menu.file.save"), self.save_file)
+        file_menu.addAction(t("menu.file.save_as"), self.save_file_as)
         file_menu.addSeparator()
-        file_menu.addAction("Close current Tab\tCtrl + W", self.close_current_tab)
+        file_menu.addAction(t("menu.file.close_tab"), self.close_current_tab)
 
-        view_menu = menubar.addMenu("View")
+        view_menu = menubar.addMenu(t("menu.view"))
         view_menu.addAction(self.sidebar_dock.toggleViewAction())
         if not task.is_sandboxed():
-            view_menu.addAction("Toggle Terminal/Code view\tCtrl + T", self.toggle_terminal)
-        else:
-            pass
+            view_menu.addAction(t("menu.view.toggle_terminal"), self.toggle_terminal)
 
-        task_menu = menubar.addMenu("Task")
+        task_menu = menubar.addMenu(t("menu.task"))
         if not task.is_sandboxed():
-            task_menu.addAction("Run\t F5", self.Drun)
-            task_menu.addAction("Build project\tCtrl + F5", task.compile)
-        else:
-            pass
-        task_menu.addAction("Find issues\tCtrl + I", self.issues)
+            task_menu.addAction(t("menu.task.run"), self.Drun)
+            task_menu.addAction(t("menu.task.build"), task.compile)
+        task_menu.addAction(t("menu.task.issues"), self.issues)
 
-        tools_menu = menubar.addMenu("Tools")
+        tools_menu = menubar.addMenu(t("menu.tools"))
         if not task.is_sandboxed():
-            tools_menu.addAction("Set up .venv environment", util.project)
-            tools_menu.addAction("Check for updates", util.update)
+            tools_menu.addAction(t("menu.tools.venv"), util.project)
+            tools_menu.addAction(t("menu.tools.updates"), util.update)
             tools_menu.addSeparator()
-        else:
-            pass
         if self.settings.get("discord_rpc", True):
-            tools_menu.addAction("Reset Discord RPC", discord.init_discord)
-            tools_menu.addAction("Set custom Discord RPC Status", discord.custom)
+            tools_menu.addAction(t("menu.tools.rpc_reset"), discord.init_discord)
+            tools_menu.addAction(t("menu.tools.rpc_custom"), discord.custom)
             tools_menu.addSeparator()
-        else:
-            pass
-        tools_menu.addAction("Preferences...\tCtrl + ,", self.open_preferences)
+        tools_menu.addAction(t("menu.tools.preferences"), self.open_preferences)
         tools_menu.addSeparator()
-        tools_menu.addAction("Open official Antimatter Documentation\tF1", util.docs)
-        tools_menu.addAction("About Antimatter\tF2", util.about)
+        tools_menu.addAction(t("menu.tools.docs"), util.docs)
+        tools_menu.addAction(t("menu.tools.about"), util.about)
 
         if not task.is_sandboxed():
-            git_menu = menubar.addMenu("Git")
-            git_menu.addAction("Open Git Dashboard\tCtrl + G", lambda: git.open_git_manager(self))
-        else:
-            pass
+            git_menu = menubar.addMenu(t("menu.git"))
+            git_menu.addAction(t("menu.git.dashboard"), lambda: git.open_git_manager(self))
 
     def _setup_shortcuts(self):
         if not task.is_sandboxed():
@@ -485,15 +477,17 @@ class AntimatterApp(QMainWindow):
             return self.tabs_data[widget]["path"]
         return None
 
-    def create_new_tab(self, title="Untitled", content="", file_path=None):
+    def create_new_tab(self, title=None, content="", file_path=None):
+        if title is None:
+            title = t("tab.untitled")
         editor = codeview.AntimatterEditor()
-        
+
         if file_path and hasattr(editor, "set_file_path"):
             editor.set_file_path(file_path)
-           
+
         editor.apply_settings(self.settings)
         index = self.tabs.addTab(editor, title)
-        
+
         close_btn = QPushButton("×")
         close_btn.setFixedSize(20, 20)
         close_btn.setStyleSheet(theme.close)
@@ -511,7 +505,6 @@ class AntimatterApp(QMainWindow):
             editor.insert("0.0", content)
 
         editor.text.document().setModified(False)
-
         editor.text.textChanged.connect(lambda: self.mark_tab_modified(editor))
 
         if file_path and hasattr(editor, "start_lsp"):
@@ -524,11 +517,9 @@ class AntimatterApp(QMainWindow):
             discord.update_rpc(file_path, is_file_path=True)
         elif not discord.is_custom:
             discord.update_rpc(None)
-        else:
-            pass
 
         return editor
-        
+
     def open_preferences(self):
         dlg = preferences.PreferencesDialog(self.settings, self)
         if not dlg.exec():
@@ -539,6 +530,9 @@ class AntimatterApp(QMainWindow):
         self.apply_settings(old)
 
     def apply_settings(self, old):
+        if old.get("language") != self.settings.get("language"):
+            self.retranslate_ui()
+
         for editor in list(self.tabs_data):
             editor.apply_settings(self.settings)
             if not self.settings["lsp_enabled"]:
@@ -546,7 +540,7 @@ class AntimatterApp(QMainWindow):
             elif not old["lsp_enabled"] and editor._current_file_path \
                     and editor._current_file_path.lower().endswith(".py"):
                 editor.start_lsp(editor._current_file_path)
-    
+
         if old["discord_rpc"] != self.settings["discord_rpc"]:
             if self.settings["discord_rpc"]:
                 discord.init_discord()
@@ -578,8 +572,6 @@ class AntimatterApp(QMainWindow):
             discord.update_rpc(path, is_file_path=True)
         elif not discord.is_custom:
             discord.update_rpc(None)
-        else:
-            pass
 
     def close_tab_by_widget(self, widget):
         idx = self.tabs.indexOf(widget)
@@ -592,8 +584,9 @@ class AntimatterApp(QMainWindow):
             return True
         self.tabs.setCurrentWidget(widget)
         answer = QMessageBox.question(
-            self, "Unsaved changes",
-            f'"{data["title"]}" has unsaved changes. Close anyways without saving?',
+            self,
+            t("dialog.unsaved.title"),
+            t("dialog.unsaved.body", title=data["title"]),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -623,18 +616,20 @@ class AntimatterApp(QMainWindow):
 
     def do_undo(self):
         ed = self.get_current_editor()
-        if ed: ed.text.undo()
+        if ed:
+            ed.text.undo()
 
     def do_redo(self):
         ed = self.get_current_editor()
-        if ed: ed.text.redo()
+        if ed:
+            ed.text.redo()
 
     def new_file(self):
-        self.create_new_tab(title="Untitled")
+        self.create_new_tab(title=t("tab.untitled"))
 
     def open_file(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, "Open file", "", "Python (*.py);;Markdown (*.md);;Text (*.txt);;All files (*.*)"
+            self, t("dialog.open_file"), "", "Python (*.py);;Markdown (*.md);;Text (*.txt);;All files (*.*)"
         )
         if not path:
             return
@@ -649,25 +644,25 @@ class AntimatterApp(QMainWindow):
         editor = self.get_current_editor()
         if not editor:
             return False
-    
+
         filters = "Python (*.py);;Markdown (*.md);;Text (*.txt);;All files (*.*)"
-        path2, selected_filter = QFileDialog.getSaveFileName(self, "Save file As", "", filters)
+        path2, selected_filter = QFileDialog.getSaveFileName(self, t("dialog.save_file"), "", filters)
         if not path2:
             return False
-    
+
         file_path = Path(path2)
         if not file_path.suffix:
             ext = EXTENSION_MAP.get(selected_filter, "")
             if ext:
                 file_path = file_path.with_suffix(ext)
-    
+
         path2 = str(file_path)
-    
+
         try:
             content = editor.get()
             with open(path2, "w", encoding="utf-8") as f:
                 f.write(content)
-    
+
             filename = file_path.name
             self.tabs_data[editor]["path"] = path2
             self.tabs_data[editor]["title"] = filename
@@ -679,7 +674,7 @@ class AntimatterApp(QMainWindow):
             discord.update_rpc(filename)
             return True
         except Exception as e:
-            QMessageBox.critical(self, "Save Error", f"Could not save file:\n{e}")
+            QMessageBox.critical(self, t("dialog.save_error.title"), t("dialog.save_error.body", err=e))
             return False
 
     def save_file(self):
@@ -696,7 +691,7 @@ class AntimatterApp(QMainWindow):
             self.mark_tab_saved(editor)
             discord.update_rpc(Path(path).name)
         except Exception as e:
-            QMessageBox.critical(self, "Save Error", f"Could not save file:\n{e}")
+            QMessageBox.critical(self, t("dialog.save_error.title"), t("dialog.save_error.body", err=e))
             return False
         return True
 
@@ -720,7 +715,7 @@ class AntimatterApp(QMainWindow):
     def Drun(self):
         self.show_terminal()
         path3, _ = QFileDialog.getOpenFileName(
-            self, "Choose file to run", "", "Python (*.py);;All files (*.*)"
+            self, t("dialog.run_file"), "", "Python (*.py);;All files (*.*)"
         )
         if path3:
             cmd = f'python "{path3}"' if platform.system() == "Windows" else f"python3 {path3}"
@@ -738,7 +733,7 @@ class AntimatterApp(QMainWindow):
 
     def show_files(self):
         self.sidebar_dock.toggleViewAction()
-    
+
     def issues(self):
         ed = self.get_current_editor()
         dlg = IssuesDialog(ed, self)
@@ -751,5 +746,5 @@ if __name__ == "__main__":
     window = AntimatterApp()
     window.show()
     if window.settings["discord_rpc"]:
-       discord.init_discord()
+        discord.init_discord()
     sys.exit(app.exec())

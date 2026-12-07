@@ -4,35 +4,37 @@ import re
 import sys
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QTableWidget, QTableWidgetItem,
-    QPushButton, QLabel, QHeaderView, QMessageBox
+    QPushButton, QLabel, QHeaderView
 )
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QIcon, QColor
+from PyQt6.QtGui import QColor
+from i18n import t
 import theme
+
 
 class IssuesDialog(QDialog):
     def __init__(self, editor_view, parent=None):
         super().__init__(parent)
         self.editor_view = editor_view
         self.file_path = editor_view._current_file_path if editor_view else None
-        
-        self.setWindowTitle("Issues - Comical Antimatter")
+
+        self.setWindowTitle(t("issues.title"))
         self.resize(750, 450)
         self.setStyleSheet("background-color: #1e1e1e; color: #cdd6f4;")
-        
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(8)
-        
-        file_name = os.path.basename(self.file_path) if self.file_path else "No active file"
-        header_label = QLabel(f"Diagnostics for: <b>{file_name}</b>")
+
+        file_name = os.path.basename(self.file_path) if self.file_path else t("issues.no_file")
+        header_label = QLabel(t("issues.header", file=file_name))
         header_label.setStyleSheet("font-size: 13px; color: #89b4fa;")
         layout.addWidget(header_label)
-        
+
         self.table = QTableWidget()
         self.table.setColumnCount(3)
         self.table.verticalHeader().setVisible(False)
-        self.table.setHorizontalHeaderLabels(["Line:Col", "Type", "Description"])
+        self.table.setHorizontalHeaderLabels([t("issues.col.pos"), t("issues.col.type"), t("issues.col.desc")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
@@ -41,45 +43,45 @@ class IssuesDialog(QDialog):
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.doubleClicked.connect(self.jump_to_issue)
         layout.addWidget(self.table)
-        
+
         btn_layout = QHBoxLayout()
-        self.refresh_btn = QPushButton("Re-scan")
+        self.refresh_btn = QPushButton(t("issues.rescan"))
         self.refresh_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 14px;")
         self.refresh_btn.clicked.connect(self.run_scan)
-        
-        hint_lbl = QLabel("Double-click an issue to jump to line")
+
+        hint_lbl = QLabel(t("issues.hint"))
         hint_lbl.setStyleSheet("color: #6c7086; font-size: 11px;")
-        
-        self.close_btn = QPushButton("Close")
+
+        self.close_btn = QPushButton(t("common.close"))
         self.close_btn.setStyleSheet("background-color: #1f1f1f; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 4px;")
         self.close_btn.clicked.connect(self.accept)
-        
+
         btn_layout.addWidget(self.refresh_btn)
         btn_layout.addWidget(hint_lbl)
         btn_layout.addStretch()
         btn_layout.addWidget(self.close_btn)
         layout.addLayout(btn_layout)
-        
+
         self.run_scan()
 
     def run_scan(self):
         self.table.setRowCount(0)
         if not self.file_path or not os.path.exists(self.file_path):
             self.table.insertRow(0)
-            item = QTableWidgetItem("Open or save a file first before exploring issues.")
+            item = QTableWidgetItem(t("issues.open_first"))
             item.setForeground(QColor("#f9e2af"))
             self.table.setItem(0, 2, item)
             return
-            
+
         if not self.file_path.lower().endswith('.py'):
             self.table.insertRow(0)
-            item = QTableWidgetItem("This is not a Python file. Finding issues only works with Python scripts.")
+            item = QTableWidgetItem(t("issues.not_python"))
             item.setForeground(QColor("#f9e2af"))
             self.table.setItem(0, 2, item)
             return
-            
+
         try:
-            res = subprocess.run([sys.executable, "-m", "ruff", "check", "--output-format=concise", self.file_path],capture_output=True, text=True)
+            res = subprocess.run([sys.executable, "-m", "ruff", "check", "--output-format=concise", self.file_path], capture_output=True, text=True)
             lines = (res.stdout + res.stderr).splitlines()
 
             row = 0
@@ -89,7 +91,7 @@ class IssuesDialog(QDialog):
                 m = pattern.search(line)
                 if not m:
                     continue
-        
+
                 lineno = m.group(1)
                 col = m.group(2) or "1"
                 msg = m.group(3)
@@ -97,19 +99,20 @@ class IssuesDialog(QDialog):
 
                 text = re.sub(r"^\S+\s+(\[\*\]\s+)?", "", msg).replace("`", "'")
                 text = text[:1].upper() + text[1:]
-        
-                kind = "Error" if code.startswith(("E9", "F821", "F822", "F823", "PLE")) else "Warning"
+
+                kind = t("issues.kind.error") if code.startswith(("E9", "F821", "F822", "F823", "PLE")) else t("issues.kind.warning")
+                is_error = code.startswith(("E9", "F821", "F822", "F823", "PLE"))
                 self.table.insertRow(row)
                 pos_item = QTableWidgetItem(f"{lineno}:{col}")
                 pos_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 pos_item.setData(Qt.ItemDataRole.UserRole, (int(lineno), int(col)))
-                    
+
                 type_item = QTableWidgetItem(kind)
-                type_item.setForeground(QColor("#f38ba8") if kind == "Error" else QColor("#f9e2af"))
-            
+                type_item.setForeground(QColor("#f38ba8") if is_error else QColor("#f9e2af"))
+
                 msg_item = QTableWidgetItem(text)
                 msg_item.setToolTip(f"Rule {code}")
-        
+
                 self.table.setItem(row, 0, pos_item)
                 self.table.setItem(row, 1, type_item)
                 self.table.setItem(row, 2, msg_item)
@@ -117,12 +120,12 @@ class IssuesDialog(QDialog):
 
             if row == 0:
                 self.table.insertRow(0)
-                item = QTableWidgetItem("No issues detected. Nice !")
+                item = QTableWidgetItem(t("issues.none"))
                 item.setForeground(QColor("#a6e3a1"))
                 self.table.setItem(0, 2, item)
         except Exception as e:
             self.table.insertRow(0)
-            item = QTableWidgetItem(f"Sorry, we couldn't run the linter: {e}")
+            item = QTableWidgetItem(t("issues.scan_error", err=e))
             item.setForeground(QColor("#f38ba8"))
             self.table.setItem(0, 2, item)
 
@@ -135,7 +138,7 @@ class IssuesDialog(QDialog):
         if not data:
             return
         lineno, col = data
-        
+
         cursor = self.editor_view.text.textCursor()
         cursor.movePosition(cursor.MoveOperation.Start)
         cursor.movePosition(cursor.MoveOperation.Down, cursor.MoveMode.MoveAnchor, lineno - 1)

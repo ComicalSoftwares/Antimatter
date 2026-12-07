@@ -4,10 +4,12 @@ import time
 from pathlib import Path
 from pypresence import Presence
 from PyQt6.QtWidgets import QInputDialog, QMessageBox
+from i18n import t
 
 RPC = None
 RPC_START_TIME = time.time()
 is_custom = False
+
 
 def init_discord():
     global RPC, is_custom
@@ -20,7 +22,7 @@ def init_discord():
                     RPC = Presence(client_id, pipe=pipe_num)
                     RPC.connect()
                     RPC.update(
-                        details="Doing absolutely nothing",
+                        details=t("discord.rpc.idle"),
                         start=RPC_START_TIME,
                         large_image="image",
                         large_text="Antimatter",
@@ -31,6 +33,7 @@ def init_discord():
     except Exception as e:
         print(f"Discord RPC Error: {e}")
 
+
 def update_rpc(filename=None, is_file_path=True):
     global RPC, is_custom, RPC_START_TIME
     if is_custom or not RPC:
@@ -38,10 +41,10 @@ def update_rpc(filename=None, is_file_path=True):
     try:
         if filename:
             display_name = Path(filename).name if is_file_path else filename
-            details = f"Editing {display_name}"
+            details = t("discord.rpc.editing_file", name=display_name)
         else:
-            details = "Editing an untitled File"
-            
+            details = t("discord.rpc.editing_untitled")
+
         RPC.update(
             details=details,
             start=RPC_START_TIME,
@@ -51,9 +54,14 @@ def update_rpc(filename=None, is_file_path=True):
     except Exception as e:
         print(f"Couldn't update Discord RPC: {e}")
 
+
 def custom():
     global RPC, is_custom, RPC_START_TIME
-    message, ok = QInputDialog.getText(None, "Custom Discord RPC Status", "Enter the message that you wish to have on your RPC Card")
+    message, ok = QInputDialog.getText(
+        None,
+        t("discord.custom.title"),
+        t("discord.custom.prompt"),
+    )
     if not ok or not message:
         return
     try:
@@ -63,12 +71,13 @@ def custom():
             large_image="image",
             large_text="Antimatter",
         )
-        QMessageBox.information(None, "Complete !", "Done! Go check out your new status :)")
+        QMessageBox.information(None, t("discord.done.title"), t("discord.done.body"))
         is_custom = True
     except Exception as e:
-        print(e)        
-        QMessageBox.warning(None, "Failed to set RPC status", "Make sure that your Discord client is running and that you are not offline. Also, If your status is less than two letters long then it will not work.")
-        
+        print(e)
+        QMessageBox.warning(None, t("discord.fail.title"), t("discord.fail.body"))
+
+
 def disconnect():
     global RPC, is_custom
     try:
