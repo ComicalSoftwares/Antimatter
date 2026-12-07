@@ -15,16 +15,16 @@ A modern, fast, and responsive Python/Markdown IDE built using **Python and PyQt
 </div>
 
 > [!WARNING]
-> Antimatter is currently in **BETA**. While usable as a daily driver, don't uninstall your main IDE just yet—you can switch over now, just don't expect perfection... yet!
+> Antimatter is currently in **BETA**. While absolutely usable as a daily driver, don't uninstall your main IDE just yet, Antimatter is not meant for high enterprise-grade workflow. You can still fully switch over now, but just don't expect perfection... yet!
 
 ## Features
 - Edit and run Python/Markdown scripts.
-- Compile scripts using configurable build templates.
+- Compile scripts using easy-to-make build templates.
 - Clean, distraction-free interface.
 - Discord Rich Presence support.
 - Zero telemetry and full privacy.
 - Low memory usage and snappy UI.
-- Diagnostics and suggestions **only when you ask for them**..no annoying popups getting in your way.
+- Diagnostics and suggestions **only when you ask for them**. No more annoying popups getting in your way.
 - Straightforward wiki and documentation.
 
 ## Download
@@ -34,12 +34,13 @@ Antimatter is free and open-source under the MIT License.
 - **GitHub Releases**: Get latest and nightly builds from [here.](https://github.com/ComicalSoftwares/Antimatter/releases).
 - **Windows (Old)**: An older Windows build (`v.1.6`) is available on [GitHub Releases](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe) while Windows packaging updates are being worked on.
 
-## How was it made ?
-- **UI**: `PyQT6`
-- **Editor & Syntax Highlighting**: Custom code-viewer backend built from the ground up with multi-file editing.
-- **Discord RPC**: `pypresence`
-- **Linting**: `Ruff` for fast Python diagnostics
-- **Tech Stack**: Full project is in `Python` (with an `HTML` project site)
+## How does it work ?
+Antimatter heavily relies on these dependencies and first/third-party libraries in order to operate correctly.
+- **UI**: Uses `PyQT6` to draw the main window and related GUIs, also integrates very well with the KDE Plasma desktop environment and works fine on Windows at the same time and can hardware accelerate some parts of the UI, which is a plus over other GUIs like Tkinter or GTK4/LibAdwaita
+- **Editor & Syntax Highlighting**: It uses a custom code-viewer backend built from the ground up with multi-file editing, targetting and prioritizing speed and snappiness before everything.
+- **Discord RPC**: Uses `pypresence` to handle this, it is the standart way of doing so.
+- **Linting**: We use `Ruff` for fast Python diagnostics and to keep memory footprint low since this library is written in `Rust` which is **perfect** for Antimatter.
+- **Language**: Full project is written in `Python` (with an `HTML` project site too).
 
 ## Prerequisites
 - **OS**: Linux or Windows (building from source is possible elsewhere, though support is limited, especially on macOS).
@@ -65,13 +66,13 @@ Antimatter is free and open-source under the MIT License.
 - [x] Keyboard shortcuts
 - [x] Tabs
 - [x] Markdown editing *(no live preview planned)*
-- [x] LSP and completions *(BETA — actively improving)*
+- [x] LSP and completions *(BETA)*
 - [ ] Go to definition
 - [ ] Find references
 - [ ] Symbol/method renaming
 - [ ] Multi-cursor editing
 
-### Debugging, Files & Terminal
+### Debugging/Testing, Files/Project management & Terminal
 - [x] File manager
 - [x] Live terminal *(Beta)*
 - [x] Running scripts
@@ -81,7 +82,7 @@ Antimatter is free and open-source under the MIT License.
 - [x] Preferences
 - [x] Custom fonts
 - [ ] Custom themes
-- [ ] Persistent sidebar position *(currently resets between sessions)*
+- [ ] Persistent sidebar position *(Resets between sessions for the moment)*
 
 ### Git
 - [x] Git clone
