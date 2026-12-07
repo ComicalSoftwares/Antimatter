@@ -6,91 +6,198 @@
 
   <name>Antimatter</name>
   <summary>A lightweight Python and Markdown code editor</summary>
+  <summary xml:lang="fr">Un éditeur de code Python et Markdown léger</summary>
+  <summary xml:lang="es">Un editor de código ligero para Python y Markdown</summary>
+  <summary xml:lang="pt">Um editor de código leve para Python e Markdown</summary>
+  <summary xml:lang="de">Ein schlanker Code-Editor für Python und Markdown</summary>
+  <summary xml:lang="it">Un editor di codice leggero per Python e Markdown</summary>
+  <summary xml:lang="nl">Een lichtgewicht code-editor voor Python en Markdown</summary>
+  <summary xml:lang="pl">Lekki edytor kodu dla Pythona i Markdowna</summary>
+  <summary xml:lang="tr">Python ve Markdown için hafif bir kod düzenleyici</summary>
+
   <description>
     <p>
-        Antimatter is a Python and Markdown IDE designed to run smoothly on your computer without suffering from the bloat other IDEs tend to have.
-        This edition of the editor focuses only on editing files and help you debug them.
-        The editor features the following functions:
+      Antimatter is a Python and Markdown IDE designed to run smoothly on your computer without suffering from the bloat other IDEs tend to have.
+      This edition of the editor focuses only on editing files and help you debug them.
+      The editor features the following functions:
     </p>
-        <ul>
-          <li>A Distraction-free interface.</li>
-          <li>Ability to comfortably edit Python and Markdown documents.</li>
-          <li>Full Discord Rich Presence Support.</li>
-          <li>Lightweight and responsive UI.</li>
-          <li>A sleek, PyQT6 Interface built from the ground up to beautifully integrate with the KDE Plasma desktop environment.</li>
-          <li>Quickly find the bugs that stop you from running your Python scripts using Ruff.</li>
-        </ul>
+    <p xml:lang="fr">
+      Antimatter est un EDI Python et Markdown conçu pour fonctionner de manière fluide sur votre ordinateur sans la lourdeur des autres EDI.
+      Cette édition de l'éditeur se concentre uniquement sur l'édition de fichiers et l'aide au débogage.
+      L'éditeur propose les fonctionnalités suivantes :
+    </p>
+    <p xml:lang="es">
+      Antimatter es un IDE de Python y Markdown diseñado para ejecutarse con fluidez en tu equipo sin la sobrecarga habitual de otros IDE.
+      Esta edición del editor se centra únicamente en editar archivos y ayudarte a depurarlos.
+      El editor cuenta con las siguientes funciones:
+    </p>
+    <p xml:lang="pt">
+      Antimatter é uma IDE de Python e Markdown projetada para rodar com fluidez no seu computador sem o peso que outras IDEs costumam ter.
+      Esta edição do editor foca apenas na edição de arquivos e em ajudar você a depurá-los.
+      O editor conta com os seguintes recursos:
+    </p>
+    <p xml:lang="de">
+      Antimatter ist eine Python- und Markdown-IDE, die für einen flüssigen Betrieb auf deinem Computer entwickelt wurde, ohne den Ballast anderer IDEs.
+      Diese Edition des Editors konzentriert sich ausschließlich auf das Bearbeiten von Dateien und hilft dir beim Debuggen.
+      Der Editor bietet die folgenden Funktionen:
+    </p>
+    <p xml:lang="it">
+      Antimatter è un IDE per Python e Markdown progettato per funzionare in modo fluido sul tuo computer senza la pesantezza tipica di altri IDE.
+      Questa edizione dell'editor si concentra solo sulla modifica dei file e sull'aiutarti a eseguirne il debug.
+      L'editor offre le seguenti funzionalità:
+    </p>
+    <p xml:lang="nl">
+      Antimatter is een Python- en Markdown-IDE die soepel op je computer draait zonder de zwaarte die andere IDE's vaak hebben.
+      Deze editie van de editor richt zich alleen op het bewerken van bestanden en helpt je bij het debuggen ervan.
+      De editor biedt de volgende functies:
+    </p>
+    <p xml:lang="pl">
+      Antimatter to środowisko IDE dla Pythona i Markdowna zaprojektowane tak, aby działać płynnie na komputerze bez zbędnego obciążenia typowego dla innych IDE.
+      Ta edycja edytora skupia się wyłącznie na edytowaniu plików i pomaganiu w ich debugowaniu.
+      Edytor oferuje następujące funkcje:
+    </p>
+    <p xml:lang="tr">
+      Antimatter, diğer IDE'lerde görülen şişkinlik olmadan bilgisayarınızda akıcı çalışacak şekilde tasarlanmış bir Python ve Markdown IDE'sidir.
+      Düzenleyicinin bu sürümü yalnızca dosya düzenlemeye ve hataları ayıklamanıza yardımcı olmaya odaklanır.
+      Düzenleyici şu özelliklere sahiptir:
+    </p>
+
+    <ul>
+      <li>A Distraction-free interface.</li>
+      <li xml:lang="fr">Une interface sans distraction.</li>
+      <li xml:lang="es">Una interfaz sin distracciones.</li>
+      <li xml:lang="pt">Uma interface sem distrações.</li>
+      <li xml:lang="de">Eine ablenkungsfreie Oberfläche.</li>
+      <li xml:lang="it">Un'interfaccia senza distrazioni.</li>
+      <li xml:lang="nl">Een interface zonder afleiding.</li>
+      <li xml:lang="pl">Interfejs wolny od rozpraszaczy.</li>
+      <li xml:lang="tr">Dikkat dağıtmayan bir arayüz.</li>
+
+      <li>Ability to comfortably edit Python and Markdown documents.</li>
+      <li xml:lang="fr">Possibilité d'éditer confortablement des documents Python et Markdown.</li>
+      <li xml:lang="es">Posibilidad de editar cómodamente documentos de Python y Markdown.</li>
+      <li xml:lang="pt">Capacidade de editar confortavelmente documentos Python e Markdown.</li>
+      <li xml:lang="de">Komfortables Bearbeiten von Python- und Markdown-Dokumenten.</li>
+      <li xml:lang="it">Possibilità di modificare comodamente documenti Python e Markdown.</li>
+      <li xml:lang="nl">Mogelijkheid om Python- en Markdown-documenten comfortabel te bewerken.</li>
+      <li xml:lang="pl">Wygodna edycja dokumentów Python i Markdown.</li>
+      <li xml:lang="tr">Python ve Markdown belgelerini rahatça düzenleme imkanı.</li>
+
+      <li>Full Discord Rich Presence Support.</li>
+      <li xml:lang="fr">Prise en charge complète de Discord Rich Presence.</li>
+      <li xml:lang="es">Compatibilidad completa con Discord Rich Presence.</li>
+      <li xml:lang="pt">Suporte completo ao Discord Rich Presence.</li>
+      <li xml:lang="de">Volle Unterstützung für Discord Rich Presence.</li>
+      <li xml:lang="it">Supporto completo per Discord Rich Presence.</li>
+      <li xml:lang="nl">Volledige ondersteuning voor Discord Rich Presence.</li>
+      <li xml:lang="pl">Pełna obsługa Discord Rich Presence.</li>
+      <li xml:lang="tr">Tam Discord Rich Presence desteği.</li>
+
+      <li>Lightweight and responsive UI.</li>
+      <li xml:lang="fr">Interface légère et réactive.</li>
+      <li xml:lang="es">Interfaz ligera y ágil.</li>
+      <li xml:lang="pt">Interface leve e ágil.</li>
+      <li xml:lang="de">Schlanke und reaktionsschnelle Benutzeroberfläche.</li>
+      <li xml:lang="it">Interfaccia leggera e reattiva.</li>
+      <li xml:lang="nl">Lichtgewicht en responsieve interface.</li>
+      <li xml:lang="pl">Lekki i responsywny interfejs.</li>
+      <li xml:lang="tr">Hafif ve hızlı yanıt veren arayüz.</li>
+
+      <li>A sleek, PyQT6 Interface built from the ground up to beautifully integrate with the KDE Plasma desktop environment.</li>
+      <li xml:lang="fr">Une interface PyQt6 élégante conçue de zéro pour s'intégrer harmonieusement à l'environnement de bureau KDE Plasma.</li>
+      <li xml:lang="es">Una interfaz PyQt6 elegante creada desde cero para integrarse de maravilla con el entorno de escritorio KDE Plasma.</li>
+      <li xml:lang="pt">Uma interface PyQt6 elegante criada do zero para se integrar perfeitamente ao ambiente de desktop KDE Plasma.</li>
+      <li xml:lang="de">Eine elegante PyQt6-Oberfläche, die von Grund auf für eine nahtlose Integration in die KDE-Plasma-Arbeitsumgebung entwickelt wurde.</li>
+      <li xml:lang="it">Un'interfaccia PyQt6 curata, progettata da zero per integrarsi perfettamente con l'ambiente desktop KDE Plasma.</li>
+      <li xml:lang="nl">Een strakke PyQt6-interface die vanaf de basis is ontworpen om naadloos te integreren met de KDE Plasma-bureaubladomgeving.</li>
+      <li xml:lang="pl">Elegancki interfejs PyQt6 zaprojektowany od podstaw tak, aby płynnie integrować się ze środowiskiem graficznym KDE Plasma.</li>
+      <li xml:lang="tr">KDE Plasma masaüstü ortamıyla kusursuz bütünleşmek üzere sıfırdan tasarlanmış şık bir PyQt6 arayüzü.</li>
+
+      <li>Quickly find the bugs that stop you from running your Python scripts using Ruff.</li>
+      <li xml:lang="fr">Trouvez rapidement les bugs qui empêchent l'exécution de vos scripts Python grâce à Ruff.</li>
+      <li xml:lang="es">Encuentra rápidamente los errores que impiden ejecutar tus scripts de Python usando Ruff.</li>
+      <li xml:lang="pt">Encontre rapidamente os bugs que impedem a execução dos seus scripts Python usando o Ruff.</li>
+      <li xml:lang="de">Finde schnell Fehler, die das Ausführen deiner Python-Skripte verhindern, mithilfe von Ruff.</li>
+      <li xml:lang="it">Trova rapidamente i bug che impediscono l'esecuzione dei tuoi script Python tramite Ruff.</li>
+      <li xml:lang="nl">Vind snel bugs die het uitvoeren van je Python-scripts tegenhouden met Ruff.</li>
+      <li xml:lang="pl">Szybko znajduj błędy uniemożliwiające uruchomienie skryptów Pythona dzięki Ruff.</li>
+      <li xml:lang="tr">Ruff kullanarak Python betiklerinizi çalıştırmanızı engelleyen hataları hızla bulun.</li>
+    </ul>
   </description>
 
   <developer id="io.github.comicalsoftwares">
     <name>Comical</name>
   </developer>
 
-  <!-- Required: Should be a link to the upstream homepage for the component -->
   <url type="homepage">https://comicalsoftwares.github.io/Antimatter</url>
-  <!-- Recommended: It is highly recommended for open-source projects to display the source code repository -->
   <url type="vcs-browser">https://github.com/ComicalSoftwares/Antimatter</url>
-  <!-- Should point to the software's bug tracking system, for users to report new bugs -->
   <url type="bugtracker">https://github.com/ComicalSoftwares/Antimatter/issues</url>
-
-  <!-- Disabled some of the next lines because for the moment I do not have the corresponding resources for them -->
-
-  <!-- Should link a FAQ page for this software, to answer some of the most-asked questions in detail -->
-  <!-- URLs of this type should point to a webpage where users can submit or modify translations of the upstream project -->
-  <!--<url type="translate">https://example.org/translate</url>-->
-  <!--<url type="faq">https://example.org/faq</url>-->
-  <!-- Should provide a web link to an online user's reference, a software manual or help page -->
   <url type="help">https://comicalsoftwares.github.io/Antimatter/#docs</url>
-  <!-- URLs of this type should point to a webpage showing information on how to donate to the described software project -->
-  <!--<url type="donation">https://example.org/donate</url>-->
-  <!-- This could for example be an HTTPS URL to an online form or a page describing how to contact the developer -->
   <url type="contact">https://github.com/ComicalSoftwares/Antimatter/tree/main#support</url>
-  <!-- URLs of this type should point to a webpage showing information on how to contribute to the described software project -->
   <url type="contribute">https://github.com/ComicalSoftwares/Antimatter/blob/main/Code_Of_Conduct.md</url>
 
-  <translation type="gettext">antimatter</translation>
-  <!-- All graphical applications having a desktop file must have this tag in the MetaInfo.
-     If this is present, appstreamcli compose will pull icons, keywords and categories from the desktop file. -->
   <launchable type="desktop-id">io.github.comicalsoftwares.antimatter.desktop</launchable>
-  <!-- Use the OARS website (https://hughsie.github.io/oars/generate.html) to generate these and make sure to use oars-1.1 -->
   <content_rating type="oars-1.1">none</content_rating>
 
-
-  <!-- Applications should set a brand color in both light and dark variants like so -->
   <branding>
     <color type="primary" scheme_preference="light">#9141ac</color>
     <color type="primary" scheme_preference="dark">#5a2276</color>
   </branding>
-  
+
   <requires>
     <display_length compare="ge">500</display_length>
     <control>keyboard</control>
     <control>pointing</control>
   </requires>
-  
+
   <screenshots>
     <screenshot type="default">
       <image>https://github.com/ComicalSoftwares/Antimatter/blob/main/Screenshots/Flathub/Edit.png?raw=true</image>
       <caption>Editing a python script.</caption>
+      <caption xml:lang="fr">Édition d'un script Python.</caption>
+      <caption xml:lang="es">Editando un script de Python.</caption>
+      <caption xml:lang="pt">Editando um script Python.</caption>
+      <caption xml:lang="de">Bearbeiten eines Python-Skripts.</caption>
+      <caption xml:lang="it">Modifica di uno script Python.</caption>
+      <caption xml:lang="nl">Een Python-script bewerken.</caption>
+      <caption xml:lang="pl">Edytowanie skryptu Pythona.</caption>
+      <caption xml:lang="tr">Bir Python betiği düzenleniyor.</caption>
     </screenshot>
     <screenshot>
       <image>https://github.com/ComicalSoftwares/Antimatter/blob/main/Screenshots/Flathub/edit2.png?raw=true</image>
       <caption>Editing another python script.</caption>
+      <caption xml:lang="fr">Édition d'un autre script Python.</caption>
+      <caption xml:lang="es">Editando otro script de Python.</caption>
+      <caption xml:lang="pt">Editando outro script Python.</caption>
+      <caption xml:lang="de">Bearbeiten eines weiteren Python-Skripts.</caption>
+      <caption xml:lang="it">Modifica di un altro script Python.</caption>
+      <caption xml:lang="nl">Een ander Python-script bewerken.</caption>
+      <caption xml:lang="pl">Edytowanie innego skryptu Pythona.</caption>
+      <caption xml:lang="tr">Başka bir Python betiği düzenleniyor.</caption>
     </screenshot>
     <screenshot>
       <image>https://github.com/ComicalSoftwares/Antimatter/blob/main/Screenshots/Flathub/md.png?raw=true</image>
       <caption>Editing a Markdown document.</caption>
+      <caption xml:lang="fr">Édition d'un document Markdown.</caption>
+      <caption xml:lang="es">Editando un documento Markdown.</caption>
+      <caption xml:lang="pt">Editando um documento Markdown.</caption>
+      <caption xml:lang="de">Bearbeiten eines Markdown-Dokuments.</caption>
+      <caption xml:lang="it">Modifica di un documento Markdown.</caption>
+      <caption xml:lang="nl">Een Markdown-document bewerken.</caption>
+      <caption xml:lang="pl">Edytowanie dokumentu Markdown.</caption>
+      <caption xml:lang="tr">Bir Markdown belgesi düzenleniyor.</caption>
     </screenshot>
   </screenshots>
 
   <releases>
-  <release version="2.1" date="2026-12-06">
+    <release version="2.1" date="2026-12-07">
       <description translate="no">
-        <p>Added smooth scrolling & small UI improvements.</p>
+        <p>Added smooth scrolling and translations.</p>
         <ul>
           <li>More rounded corners on the UI.</li>
           <li>Smoother scrolling on the editor.</li>
-          <li>Changing integrations settings now requires restarting the app.</li>
+          <li>Antimatter now supports, French, Turkish, German, Polish and more..</li>
+          <li>Changing some core settings now requires restarting the app.</li>
         </ul>
       </description>
     </release>
@@ -136,9 +243,9 @@
         <p>Small improvements.</p>
         <ul>
           <li>Fixed function "Check for updates" where it would fail to fetch updates.</li>
-          <li>Updated Contributors list in "About Antimatter".</li> 
+          <li>Updated Contributors list in "About Antimatter".</li>
           <li>Now the version in "About Antimatter" and in the welcome screen syncs with release tag.</li>
-          <li>Removed rounded corners on some menus as they cause artifacts on older GPUs.</li>   
+          <li>Removed rounded corners on some menus as they cause artifacts on older GPUs.</li>
         </ul>
       </description>
     </release>
