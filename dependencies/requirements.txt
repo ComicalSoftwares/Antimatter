@@ -4,4 +4,4 @@ pypresence
 pygments
 python-lsp-server
 pyte
-pywinpty
+pywinpty; sys_platform == "win32"

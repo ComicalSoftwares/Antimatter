@@ -19,14 +19,15 @@ def init_discord():
         if not RPC:
             for pipe_num in range(10):
                 try:
-                    RPC = Presence(client_id, pipe=pipe_num)
-                    RPC.connect()
-                    RPC.update(
+                    client = Presence(client_id, pipe=pipe_num)
+                    client.connect()
+                    client.update(
                         details=t("discord.rpc.idle"),
                         start=RPC_START_TIME,
                         large_image="image",
                         large_text="Antimatter",
                     )
+                    RPC = client
                     break
                 except Exception:
                     continue

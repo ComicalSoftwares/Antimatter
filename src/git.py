@@ -158,7 +158,12 @@ class GitManagerDialog(QDialog):
 
         sync_box = QHBoxLayout()
 
-        self.branch_input = QLineEdit("main")
+        try:
+            current = subprocess.run(["git", "branch", "--show-current"], cwd=self.project_dir,
+                                     capture_output=True, text=True).stdout.strip()
+        except OSError:
+            current = ""
+        self.branch_input = QLineEdit(current or "main")
         self.branch_input.setStyleSheet("background-color: #19191a; color: #cdd6f4; border: 2px solid #313244; padding: 6px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;")
 
         pull_btn = QPushButton(t("git.pull"))
@@ -185,18 +190,18 @@ class GitManagerDialog(QDialog):
     def refresh_status(self):
         self.status_table.setRowCount(0)
         try:
-            res = subprocess.run("git status --porcelain", cwd=self.project_dir, shell=True, text=True, check=True, capture_output=True)
-            lines = res.stdout.strip().splitlines()
+            res = subprocess.run(["git", "status", "--porcelain", "-z"], cwd=self.project_dir,
+                                 encoding="utf-8", errors="replace", check=True, capture_output=True)
+            fields = iter(res.stdout.split("\0"))
             row = 0
-            for line in lines:
-                if not line.strip():
+            for entry in fields:
+                if not entry:
                     continue
-                parts = line.strip().split(maxsplit=1)
-                if len(parts) < 2:
-                    continue
-
-                status_code = parts[0]
-                filepath = parts[1].strip('"')
+                # XY: X is the staged state, Y the unstaged one; "·" means unchanged.
+                xy, filepath = entry[:2], entry[3:]
+                if "R" in xy or "C" in xy:
+                    next(fields, None)  # skip the original name
+                status_code = xy.replace(" ", "·")
 
                 self.status_table.insertRow(row)
                 s_item = QTableWidgetItem(status_code)
@@ -215,7 +220,7 @@ class GitManagerDialog(QDialog):
                 row += 1
         except Exception as e:
             print(e)
-            QMessageBox.critical(self, t("common.error"), str(e))
+            QMessageBox.critical(self, t("common.error"), getattr(e, "stderr", None) or str(e))
 
     def load_selected_diff(self):
         items = self.status_table.selectedItems()
@@ -223,8 +228,19 @@ class GitManagerDialog(QDialog):
             return
         filepath = self.status_table.item(items[0].row(), 1).text()
         try:
-            res = subprocess.run(["git", "diff", "--", filepath], cwd=self.project_dir, check=True, text=True, capture_output=True)
-            diff_text = res.stdout.strip() or subprocess.run(["git", "diff", "--cached", "--", filepath], cwd=self.project_dir, check=True, text=True, capture_output=True).stdout.strip()
+            def git_out(*args, cwd=self.project_dir):
+                res = subprocess.run(["git", *args], cwd=cwd, encoding="utf-8",
+                                     errors="replace", capture_output=True)
+                if res.returncode not in (0, 1):
+                    raise RuntimeError(res.stderr.strip())
+                return res.stdout.strip()
+
+            if self.status_table.item(items[0].row(), 0).text() == "??":
+                top = git_out("rev-parse", "--show-toplevel")
+                diff_text = git_out("diff", "--no-index", "--", os.devnull, filepath, cwd=top)
+            else:
+                spec = ":(top,literal)" + filepath
+                diff_text = git_out("diff", "--", spec) or git_out("diff", "--cached", "--", spec)
             if not diff_text:
                 diff_text = t("git.no_diff")
 
@@ -249,7 +265,7 @@ class GitManagerDialog(QDialog):
             return
         filepath = self.status_table.item(items[0].row(), 1).text()
         try:
-            subprocess.run(["git", "add", filepath], cwd=self.project_dir, check=True, capture_output=True, text=True)
+            subprocess.run(["git", "add", "--", ":(top,literal)" + filepath], cwd=self.project_dir, check=True, capture_output=True, text=True)
             self.refresh_status()
         except subprocess.CalledProcessError as e:
             QMessageBox.critical(self, t("common.error"), e.stderr or e.stdout or str(e))

@@ -1,9 +1,10 @@
+import codecs
 import os
 import struct
 import sys
 
 import pyte
-from PyQt6.QtCore import QObject, QSocketNotifier, Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, QSocketNotifier, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QColor, QFontMetrics, QGuiApplication, QPen
 from PyQt6.QtWidgets import QMenu, QVBoxLayout, QWidget
 
@@ -57,6 +58,7 @@ class UnixPtyBackend(QObject):
         self.shell_cmd = shell_cmd or [os.environ.get("SHELL", "/bin/bash")]
 
     def start(self):
+        self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
         os.environ["TERM"] = "xterm-256color"
         pid, master_fd = pty.fork()
         if pid == 0:
@@ -81,7 +83,7 @@ class UnixPtyBackend(QObject):
             self.notifier.setEnabled(False)
             self.closed.emit()
             return
-        self.data_received.emit(data.decode("utf-8", errors="replace"))
+        self.data_received.emit(self._decoder.decode(data))
 
     def write(self, text):
         if self.master_fd is None:
@@ -209,6 +211,9 @@ class TerminalWidget(QWidget):
         self.screen = TerminalScreen(self.cols, self.rows)
         self.stream = pyte.Stream(self.screen)
 
+        self.shell_cmd = shell_cmd
+        self._dead = False
+        self._all_selected = False
         self.backend = make_backend(shell_cmd)
         self.backend.data_received.connect(self._on_data)
         self.backend.closed.connect(self._on_closed)
@@ -229,7 +234,30 @@ class TerminalWidget(QWidget):
         self.update()
 
     def _on_closed(self):
+        self._dead = True
+        self.stream.feed("\r\n[Shell exited. Press Enter to restart.]\r\n")
         self.update()
+
+    def _restart(self):
+        self.backend.close()
+        self._dead = False
+        self.screen.reset()
+        self.backend = make_backend(self.shell_cmd)
+        self.backend.data_received.connect(self._on_data)
+        self.backend.closed.connect(self._on_closed)
+        self.backend.start()
+        self.backend.resize(self.rows, self.cols)
+        self.update()
+
+    def event(self, event):
+        # Let the shell receive these instead of the IDE's shortcuts.
+        if (event.type() == QEvent.Type.ShortcutOverride
+                and event.modifiers() == Qt.KeyboardModifier.ControlModifier
+                and event.key() in (Qt.Key.Key_W, Qt.Key.Key_R, Qt.Key.Key_N,
+                                    Qt.Key.Key_B, Qt.Key.Key_F)):
+            event.accept()
+            return True
+        return super().event(event)
 
     def write_command(self, cmd):
         self.backend.write(cmd + "\r")
@@ -309,6 +337,7 @@ class TerminalWidget(QWidget):
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             self._selecting = True
+            self._all_selected = False
             self._sel_start = self._cell_at(event.position().toPoint())
             self._sel_end = self._sel_start
             self.grabMouse()
@@ -335,6 +364,12 @@ class TerminalWidget(QWidget):
         self.update()
 
     def selected_text(self):
+        if self._all_selected:
+            rows = list(self.screen.history.top)
+            rows += [self.screen.buffer[y] for y in range(self.screen.lines)]
+            return "\n".join(
+                "".join(r[c].data if c in r else " " for c in range(self.cols)).rstrip()
+                for r in rows).strip("\n")
         if not self._sel_start or not self._sel_end:
             return ""
         a, b = sorted([self._sel_start, self._sel_end])
@@ -348,9 +383,9 @@ class TerminalWidget(QWidget):
         return "\n".join(out)
         
     def select_all(self):
-        total_rows = self.rows + len(self.screen.history.top)
+        self._all_selected = True
         self._sel_start = (0, 0)
-        self._sel_end = (total_rows - 1, self.cols - 1)
+        self._sel_end = (self.rows - 1, self.cols - 1)
         self.update()
 
     KEY_SEQUENCES = {
@@ -377,6 +412,11 @@ class TerminalWidget(QWidget):
             if key == Qt.Key.Key_A:
                 self.select_all()
                 return
+
+        if self._dead:
+            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                self._restart()
+            return
 
         if mods & Qt.KeyboardModifier.ControlModifier and key == Qt.Key.Key_C:
             self.backend.write("\x03")

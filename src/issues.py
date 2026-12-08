@@ -1,6 +1,7 @@
 import subprocess
 import os
 import re
+import shutil
 import sys
 from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QTableWidget, QTableWidgetItem,
@@ -81,10 +82,20 @@ class IssuesDialog(QDialog):
             return
 
         try:
-            res = subprocess.run([sys.executable, "-m", "ruff", "check", "--output-format=concise", self.file_path], capture_output=True, text=True)
+            ruff = ([shutil.which("ruff") or "ruff"] if getattr(sys, "frozen", False)
+                    else [sys.executable, "-m", "ruff"])
+            # Lint the editor buffer, so unsaved edits are included.
+            res = subprocess.run(
+                ruff + ["check", "--output-format=concise", "--stdin-filename", self.file_path, "-"],
+                input=self.editor_view.text.toPlainText(), capture_output=True,
+                encoding="utf-8", timeout=30)
             lines = (res.stdout + res.stderr).splitlines()
 
             row = 0
+            # ruff exits 0 (clean) or 1 (issues found); anything else is a failure.
+            failed = res.returncode not in (0, 1) or (res.returncode == 1 and not res.stdout.strip())
+            if failed:
+                raise RuntimeError(res.stderr.strip() or "ruff failed")
             pattern = re.compile(r'^(?:.*?:)?(\d+)(?::(\d+))?:\s*(.*)$')
 
             for line in lines:

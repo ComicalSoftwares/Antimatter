@@ -230,11 +230,42 @@ class AntimatterTextEdit(QPlainTextEdit):
                 col = cursor.columnNumber()
                 prefix = cursor.block().text()[:col]
                 if prefix and prefix.isspace():
-                    cursor.setPosition(cursor.position() - (col % self.tab_width or self.tab_width), QTextCursor.MoveMode.KeepAnchor)
+                    if prefix.endswith("\t"):
+                        count = 1
+                    else:
+                        spaces = len(prefix) - len(prefix.rstrip(" "))
+                        count = min(spaces, col % self.tab_width or self.tab_width) or 1
+                    cursor.setPosition(cursor.position() - count, QTextCursor.MoveMode.KeepAnchor)
                     cursor.removeSelectedText()
                     return
 
+        if not ctrl and not self.is_markdown and self._auto_pair(event.text()):
+            return
+
         super().keyPressEvent(event)
+
+    def _auto_pair(self, char):
+        pairs = {"(": ")", "[": "]", "{": "}", '"': '"', "'": "'"}
+        cursor = self.textCursor()
+        line, col = cursor.block().text(), cursor.positionInBlock()
+        after, before = line[col:col + 1], line[:col][-1:]
+        if not cursor.hasSelection() and char and char == after and char in pairs.values():
+            cursor.movePosition(QTextCursor.MoveOperation.Right)
+        elif char in pairs:
+            quote = char in "\"'"
+            if cursor.hasSelection():
+                text = cursor.selectedText()
+                cursor.insertText(char + text + pairs[char])
+            elif (after and not after.isspace() and after not in ")]}:,") or (
+                    quote and (before.isalnum() or before == char)):
+                return False
+            else:
+                cursor.insertText(char + pairs[char])
+                cursor.movePosition(QTextCursor.MoveOperation.Left)
+        else:
+            return False
+        self.setTextCursor(cursor)
+        return True
 
     def _smart_newline(self):
         cursor = self.textCursor()
@@ -282,6 +313,8 @@ class AntimatterTextEdit(QPlainTextEdit):
         edit.endEditBlock()
 
     def _toggle_comment(self):
+        if self.is_markdown:
+            return
         prefix = self.comment_prefix
         blocks = [b for b in self._selected_blocks() if b.text().strip()]
         if not blocks:
@@ -374,13 +407,14 @@ class AntimatterTextEdit(QPlainTextEdit):
         delta_y = event.angleDelta().y()
         if self.smooth_scrolling and delta_y != 0:
             bar = self.verticalScrollBar()
-            if self._scroll_anim.state() != QPropertyAnimation.State.Running:
+            if (self._scroll_anim.state() != QPropertyAnimation.State.Running
+                    and round(self._scroll_target) != bar.value()):
                 self._scroll_target = bar.value()
             step_lines = -(delta_y / 120.0) * 3
-            self._scroll_target = int(max(bar.minimum(), min(bar.maximum(), self._scroll_target + step_lines)))
+            self._scroll_target = (max(bar.minimum(), min(bar.maximum(), self._scroll_target + step_lines)))
             self._scroll_anim.stop()
             self._scroll_anim.setStartValue(bar.value())
-            self._scroll_anim.setEndValue(self._scroll_target)
+            self._scroll_anim.setEndValue(round(self._scroll_target))
             self._scroll_anim.start()
             event.accept()
             return
@@ -680,36 +714,21 @@ class AntimatterEditor(QFrame):
         if not text:
             return
 
-        content = self.text.toPlainText()
         repl_text = self.findbar.repl.text()
-
-        if self.findbar.case.isChecked():
-            n = content.count(text)
-            new_content = content.replace(text, repl_text)
-        else:
-            pattern = re.compile(re.escape(text), re.IGNORECASE)
-            matches = pattern.findall(content)
-            n = len(matches)
-            new_content = pattern.sub(repl_text, content)
+        doc, flags = self.text.document(), self._find_flags()
+        group = QTextCursor(doc)
+        group.beginEditBlock()
+        n = 0
+        match = doc.find(text, 0, flags)
+        while not match.isNull():
+            match.insertText(repl_text)
+            n += 1
+            match = doc.find(text, match, flags)
+        group.endEditBlock()
 
         if n == 0:
             self.findbar.count.setText(t("find.no_results"))
             return
-
-        cursor = self.text.textCursor()
-        pos = cursor.position()
-        anchor = cursor.anchor()
-
-        self.text.setUpdatesEnabled(False)
-        self.text.setPlainText(new_content)
-        self.text.setUpdatesEnabled(True)
-        max_len = len(new_content)
-        cursor.setPosition(min(anchor, max_len))
-        if pos != anchor:
-            cursor.setPosition(min(pos, max_len), QTextCursor.MoveMode.KeepAnchor)
-        else:
-            cursor.setPosition(min(pos, max_len))
-        self.text.setTextCursor(cursor)
 
         self.findbar.count.setText(t("find.replaced", count=n))
         self.findbar.close_bar()
@@ -880,7 +899,9 @@ class AntimatterEditor(QFrame):
         return self.text.toPlainText()
 
     def insert(self, pos, content):
-        self.text.insertPlainText(content)
+        # Only used to load a file: this must not be undoable.
+        self.text.setPlainText(content)
+        self.text.document().setModified(False)
 
     def delete(self, start, end):
         self.text.clear()

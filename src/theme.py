@@ -1,5 +1,9 @@
 # Contains Antimatter's core QSS style
 
+import colorsys
+import re
+
+from PyQt6.QtCore import QSettings
 from PyQt6.QtGui import QFont
 from pathlib import Path
 ASSETS = (Path(__file__).resolve().parent / "assets").as_posix()
@@ -396,3 +400,22 @@ flat_button_style = """
                 border: none;
             }
         """
+
+# Light theme: flip the lightness of every color above, keeping hue. Applied at startup.
+def _lighten(value):
+    if isinstance(value, str):
+        def flip(m):
+            r, g, b = (int(m[0][i:i + 2], 16) / 255 for i in (1, 3, 5))
+            h, light, s = colorsys.rgb_to_hls(r, g, b)
+            rgb = colorsys.hls_to_rgb(h, 1 - light, s)
+            return "#" + "".join(f"{round(c * 255):02x}" for c in rgb)
+        return re.sub(r"#[0-9a-fA-F]{6}\b", flip, value)
+    if isinstance(value, dict):
+        return {k: _lighten(v) for k, v in value.items()}
+    return value
+
+
+if QSettings("ComicalSoftwares", "Antimatter").value("light_theme", False, type=bool):
+    for _name, _value in list(globals().items()):
+        if not _name.startswith("_") and _name != "ASSETS":
+            globals()[_name] = _lighten(_value)

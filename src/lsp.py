@@ -1,11 +1,13 @@
 import asyncio
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
 LANG_SERVERS = {
-    "python": [sys.executable, "-m", "pylsp"],
+    "python": ([shutil.which("pylsp") or "pylsp"] if getattr(sys, "frozen", False)
+               else [sys.executable, "-m", "pylsp"]),
 }
 
 # Antimatter shows issues through ruff, so pylsp's own linters would only add latency.

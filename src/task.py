@@ -29,7 +29,7 @@ class BuildWorker(QThread):
 
 
 def compile():
-    build_template, _ = QFileDialog.getOpenFileName(None, t("task.choose_template"), "", "Text file (*.txt);;All files (*.*)")
+    build_template, _ = QFileDialog.getOpenFileName(None, t("task.choose_template"), "", "Text file (*.txt);;All files (*)")
     dest = QFileDialog.getExistingDirectory(None, t("task.choose_dest"))
     if not build_template or not dest:
         return
