@@ -1,1 +1,1 @@
-pyinstaller --onefile --windowed --collect-all winpty --collect-all pyte --icon "AppIcon.ico" --name "Antimatter" --add-data "AppIcon.ico;." --add-data "AppIcon.png;."  --add-data "src/about.txt;." src/main.py
+pyinstaller --onefile --windowed --collect-all winpty --collect-all pyte --icon "AppIcon.ico" --name "Antimatter" --add-data "AppIcon.ico;." --add-data "src/AppIcon.png;."  --add-data "src/about.txt;." src/main.py
