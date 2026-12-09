@@ -46,6 +46,8 @@ Antimatter is free and open-source under the MIT License.
 
 ## How does it work ?
 Antimatter heavily relies on these dependencies and first/third-party libraries in order to operate correctly.
+> [!Note]
+> To get full list of dependencies, please read the contents of `dependencies/requirements.txt`.
 - **UI**: Uses `PyQT6` to draw the main window and related GUIs, also integrates very well with the KDE Plasma desktop environment and works fine on Windows at the same time and can hardware accelerate some parts of the UI, which is a plus over other GUIs like Tkinter or GTK4/LibAdwaita
 - **Editor & Syntax Highlighting**: It uses a custom code-viewer backend built from the ground up with multi-file editing, targetting and prioritizing speed and snappiness before everything.
 - **Discord RPC**: Uses `pypresence` to handle this, it is the standart way of doing so.
@@ -67,6 +69,10 @@ Antimatter heavily relies on these dependencies and first/third-party libraries 
 <img width="1180" height="808" alt="Editing a Markdown Document" src="https://github.com/user-attachments/assets/48983751-b1f8-4611-9004-c669f46d349b" />
 
 ## Roadmap
+
+> [!Important]
+> We are not trying to rush the completion of the roadmap.
+> PRs that add/complete all features on roadmap will be closed directly.
 
 ### Core Editor & Workflow
 - [x] Code syntax highlighting
