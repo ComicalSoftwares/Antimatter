@@ -121,7 +121,7 @@ Antimatter still has rough edges and bugs, and we're happy to help you work thro
 ## Contributing
 It is very easy to contribute, choose which kind of contributor you want to be and we'll show you how to do it !
 > [!Important]
-> **Before touching any code/file**, please make sure to **read our** [code of conduct](https://github.com/ComicalSoftwares/Antimatter/main/CODE_OF_CONDUCT.md) **and our** [contribution guidelines.](https://github.com/ComicalSoftwares/Antimatter/wiki/Contribution-Guidelines)
+> **Before touching any code/file**, please make sure to **read our** [code of conduct](https://github.com/ComicalSoftwares/Antimatter?tab=coc-ov-file) **and our** [contribution guidelines.](https://github.com/ComicalSoftwares/Antimatter/wiki/Contributing-Guidelines)
 - **Translator**: Help translate Antimatter so more non-english speakers can use it ! [Learn more](https://github.com/ComicalSoftwares/Antimatter/wiki/Developer-documentation/#translating-the-app)
 - **Code contributor**: Improve and help maintain Antimatter so people always get latest and most modern set of features with up-to-date dependencies and clean code ! [Learn more](https://github.com/ComicalSoftwares/Antimatter/wiki/Developer-documentation/)
 - **Documentation contributor**: Improve the wiki, README, the website and everything that represents Antimatter ! [Read the wiki and edit it](https://github.com/ComicalSoftwares/Antimatter/wiki/)
