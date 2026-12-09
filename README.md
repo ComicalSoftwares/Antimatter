@@ -23,7 +23,11 @@ A modern, fast, and responsive Python/Markdown IDE built using **Python and PyQt
 </div>
 
 > [!WARNING]
-> Antimatter is currently in **BETA**. While absolutely usable as a daily driver, don't uninstall your main IDE just yet, Antimatter is not meant for high enterprise-grade workflow. You can still fully switch over now, but just don't expect perfection... yet!
+> Antimatter is currently in **BETA**. While absolutely usable as a daily driver, don't uninstall your main IDE just yet!
+> 
+> Antimatter is not meant for high-tier enterprise-grade workflow, it may be missing a lot of features corporate engineers and developers heavily rely on for their workflow.
+> 
+> You can still fully switch over now, but just don't expect perfection... yet!
 
 ## Features
 - Edit and run Python/Markdown scripts.
@@ -31,8 +35,8 @@ A modern, fast, and responsive Python/Markdown IDE built using **Python and PyQt
 - Clean, distraction-free interface.
 - Discord Rich Presence support.
 - Zero telemetry and full privacy.
-- Low memory usage and snappy UI.
-- Diagnostics and suggestions **only when you ask for them**. No more annoying popups getting in your way.
+- Low memory usage and snappy UI. (~42.5mb or RAM when IDLE)
+- Diagnostics and suggestions for your scripts **only when you ask for them**. No more annoying popups getting in your way.
 - Straightforward wiki and documentation.
 
 ## Download
@@ -40,17 +44,17 @@ Antimatter is free and open-source under the MIT License.
 
 | Platform | Source | Status / Version | Link |
 | :--- | :--- | :--- | :--- |
-| **Linux** | Flathub | Latest (Recommended) | [Install on Flathub](https://flathub.org/en/apps/io.github.comicalsoftwares.antimatter) |
-| **Linux / Source** | GitHub Releases | Latest & Nightly | [Get Releases](https://github.com/ComicalSoftwares/Antimatter/releases) |
-| **Windows (Old)** | GitHub Releases | `v1.6` (packaging WIP) | [Download Installer](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe) |
+| **Linux** | Flathub | Latest stable | [Get it on Flathub](https://flathub.org/en/apps/io.github.comicalsoftwares.antimatter) |
+| **Linux** | GitHub Releases | Latest stable / Nightly | [Get it from GitHub Releases](https://github.com/ComicalSoftwares/Antimatter/releases) |
+| **Windows (Legacy)** | GitHub Releases | `v1.6` stable (New installer in the works) | [Download the Installer](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe) |
 
-## How does it work ?
-Antimatter heavily relies on these dependencies and first/third-party libraries in order to operate correctly.
+## How does it work?
+Antimatter heavily relies on these dependencies from first and third-party libraries in order to operate correctly.
 > [!Note]
 > To get full list of dependencies, please read the contents of `dependencies/requirements.txt`.
-- **UI**: Uses `PyQT6` to draw the main window and related GUIs, also integrates very well with the KDE Plasma desktop environment and works fine on Windows at the same time and can hardware accelerate some parts of the UI, which is a plus over other GUIs like Tkinter or GTK4/LibAdwaita.
-- **Editor & Syntax Highlighting**: It uses a custom code-viewer backend built from the ground up with multi-file editing, targetting and prioritizing speed and snappiness before everything.
-- **Discord RPC**: Uses `pypresence` to handle this, it is the standart way of doing so.
+- **UI**: Uses `PyQt6` to draw the main window and related GUIs, also integrates very well with the KDE Plasma desktop environment and works fine on Windows at the same time and can hardware accelerate some parts of the UI, which is a plus over other GUIs like Tkinter or GTK4/LibAdwaita.
+- **Editor & Syntax Highlighting**: It uses a custom code-viewer back-end built from the ground up with multi-file editing, targeting and prioritizing speed and snappiness before everything.
+- **Discord RPC**: Uses `pypresence` to handle this, it is the standard way of doing so.
 - **Linting**: We use `Ruff` for fast Python diagnostics and to keep memory footprint low since this library is written in `Rust` which is **perfect** for Antimatter.
 - **Terminal**: We use `pyte` and `pywinpty` to emulate a live terminal interface.
 - **Language**: Full project is written in `Python` (with an `HTML` project site too).
@@ -73,7 +77,7 @@ Antimatter heavily relies on these dependencies and first/third-party libraries 
 
 > [!Important]
 > We are not trying to rush the completion of the roadmap.
-> PRs that add/complete all features on roadmap will be closed directly.
+> PRs that add/complete all features on the roadmap will be closed directly.
 
 ### Core Editor & Workflow
 - [x] Code syntax highlighting
@@ -113,3 +117,11 @@ Antimatter still has rough edges and bugs, and we're happy to help you work thro
 - **Discord (Fastest)**: Hop into the [Comical Games Discord server](https://discord.gg/UubHnUNEc7) to chat, share feedback, or check out our other projects (including games).
 - **Wiki**: Read usage guides and setup tips in the [Antimatter Wiki](https://github.com/ComicalSoftwares/Antimatter/wiki/Quick-Start-Guide).
 - **GitHub Issues**: Report bugs and track fixes on the [issue tracker](https://github.com/ComicalSoftwares/Antimatter/issues).
+
+## Contributing
+It is very easy to contribute, choose which kind of contributor you want to be and we'll show you how to do it !
+> [!Important]
+> **Before touching any code/file**, please make sure to **read our** [code of conduct](https://github.com/ComicalSoftwares/Antimatter/main/CODE_OF_CONDUCT.md) **and our** [contribution guidelines.](https://github.com/ComicalSoftwares/Antimatter/wiki/Contribution-Guidelines)
+- **Translator**: Help translate Antimatter so more non-english speakers can use it ! [Learn more](https://github.com/ComicalSoftwares/Antimatter/wiki/Developer-documentation/#translating-the-app)
+- **Code contributor**: Improve and help maintain Antimatter so people always get latest and most modern set of features with up-to-date dependencies and clean code ! [Learn more](https://github.com/ComicalSoftwares/Antimatter/wiki/Developer-documentation/)
+- **Documentation contributor**: Improve the wiki, README, the website and everything that represents Antimatter ! [Read the wiki and edit it](https://github.com/ComicalSoftwares/Antimatter/wiki/)
