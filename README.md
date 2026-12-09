@@ -48,10 +48,11 @@ Antimatter is free and open-source under the MIT License.
 Antimatter heavily relies on these dependencies and first/third-party libraries in order to operate correctly.
 > [!Note]
 > To get full list of dependencies, please read the contents of `dependencies/requirements.txt`.
-- **UI**: Uses `PyQT6` to draw the main window and related GUIs, also integrates very well with the KDE Plasma desktop environment and works fine on Windows at the same time and can hardware accelerate some parts of the UI, which is a plus over other GUIs like Tkinter or GTK4/LibAdwaita
+- **UI**: Uses `PyQT6` to draw the main window and related GUIs, also integrates very well with the KDE Plasma desktop environment and works fine on Windows at the same time and can hardware accelerate some parts of the UI, which is a plus over other GUIs like Tkinter or GTK4/LibAdwaita.
 - **Editor & Syntax Highlighting**: It uses a custom code-viewer backend built from the ground up with multi-file editing, targetting and prioritizing speed and snappiness before everything.
 - **Discord RPC**: Uses `pypresence` to handle this, it is the standart way of doing so.
 - **Linting**: We use `Ruff` for fast Python diagnostics and to keep memory footprint low since this library is written in `Rust` which is **perfect** for Antimatter.
+- **Terminal**: We use `pyte` and `pywinpty` to emulate a live terminal interface.
 - **Language**: Full project is written in `Python` (with an `HTML` project site too).
 
 ## Prerequisites
