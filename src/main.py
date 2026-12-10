@@ -365,89 +365,87 @@ class AntimatterApp(QMainWindow):
         filename = Path(path).name
         self.create_new_tab(title=filename, content=content, file_path=path)
 
+    def _add_menu_action(self, menu, key, callback, shortcut=None):
+        label = t(key).partition("\t")[0]
+        action = menu.addAction(label, callback)
+        if shortcut:
+            action.setShortcut(QKeySequence(shortcut))
+        return action
+
+    def _ensure_menu_shortcut_space(self, menu):
+        metrics = menu.fontMetrics()
+        required_width = 0
+        has_shortcut = False
+        for action in menu.actions():
+            if action.isSeparator():
+                continue
+            row_width = metrics.horizontalAdvance(action.text().partition("\t")[0])
+            shortcut = action.shortcut().toString()
+            if shortcut:
+                has_shortcut = True
+                row_width += metrics.horizontalAdvance(shortcut) + 12
+            required_width = max(required_width, row_width)
+
+        if has_shortcut:
+            required_width += 48
+            menu.setMinimumWidth(max(menu.minimumWidth(), required_width))
+
     def _setup_menubar(self):
         menubar = self.menuBar()
         menubar.clear()
         menubar.setStyleSheet(theme.menubar)
 
         file_menu = menubar.addMenu(t("menu.file"))
-        file_menu.addAction(t("menu.file.new"), self.new_file)
-        file_menu.addAction(t("menu.file.open"), self.open_file)
-        file_menu.addAction(t("menu.file.open_folder"), self.open_project_folder)
+        self._add_menu_action(file_menu, "menu.file.new", self.new_file, "Ctrl+N")
+        self._add_menu_action(file_menu, "menu.file.open", self.open_file, "Ctrl+O")
+        self._add_menu_action(file_menu, "menu.file.open_folder", self.open_project_folder, "Ctrl+Shift+O")
         file_menu.addSeparator()
-        file_menu.addAction(t("menu.file.save"), self.save_file)
-        file_menu.addAction(t("menu.file.save_as"), self.save_file_as)
+        self._add_menu_action(file_menu, "menu.file.save", self.save_file, "Ctrl+S")
+        self._add_menu_action(file_menu, "menu.file.save_as", self.save_file_as, "Ctrl+Shift+S")
         file_menu.addSeparator()
-        file_menu.addAction(t("menu.file.close_tab"), self.close_current_tab)
+        self._add_menu_action(file_menu, "menu.file.close_tab", self.close_current_tab, "Ctrl+W")
 
         view_menu = menubar.addMenu(t("menu.view"))
         view_menu.addAction(self.sidebar_dock.toggleViewAction())
         if not task.is_sandboxed():
-            view_menu.addAction(t("menu.view.toggle_terminal"), self.toggle_terminal)
+            self._add_menu_action(view_menu, "menu.view.toggle_terminal", self.toggle_terminal, "Ctrl+T")
 
         task_menu = menubar.addMenu(t("menu.task"))
         if not task.is_sandboxed():
-            task_menu.addAction(t("menu.task.run"), self.Drun)
-            task_menu.addAction(t("menu.task.build"), task.compile)
-        task_menu.addAction(t("menu.task.issues"), self.issues)
+            self._add_menu_action(task_menu, "menu.task.run", self.Drun, "F5")
+            self._add_menu_action(task_menu, "menu.task.build", task.compile, "Ctrl+F5")
+        self._add_menu_action(task_menu, "menu.task.issues", self.issues, "Ctrl+I")
 
         tools_menu = menubar.addMenu(t("menu.tools"))
         if not task.is_sandboxed():
-            tools_menu.addAction(t("menu.tools.venv"), util.project)
-            tools_menu.addAction(t("menu.tools.updates"), util.update)
+            self._add_menu_action(tools_menu, "menu.tools.venv", util.project)
+            self._add_menu_action(tools_menu, "menu.tools.updates", util.update)
             tools_menu.addSeparator()
         if self.settings.get("discord_rpc", True):
-            tools_menu.addAction(t("menu.tools.rpc_reset"), discord.init_discord)
-            tools_menu.addAction(t("menu.tools.rpc_custom"), discord.custom)
+            self._add_menu_action(tools_menu, "menu.tools.rpc_reset", discord.init_discord)
+            self._add_menu_action(tools_menu, "menu.tools.rpc_custom", discord.custom)
             tools_menu.addSeparator()
-        tools_menu.addAction(t("menu.tools.preferences"), self.open_preferences)
+        self._add_menu_action(tools_menu, "menu.tools.preferences", self.open_preferences, "Ctrl+,")
         tools_menu.addSeparator()
-        tools_menu.addAction(t("menu.tools.docs"), util.docs)
-        tools_menu.addAction(t("menu.tools.about"), util.about)
+        self._add_menu_action(tools_menu, "menu.tools.docs", util.docs, "F1")
+        self._add_menu_action(tools_menu, "menu.tools.about", util.about, "F2")
 
         if not task.is_sandboxed():
             git_menu = menubar.addMenu(t("menu.git"))
-            git_menu.addAction(t("menu.git.dashboard"), lambda: git.open_git_manager(self))
+            self._add_menu_action(git_menu, "menu.git.dashboard", lambda: git.open_git_manager(self), "Ctrl+G")
+
+        for menu_action in menubar.actions():
+            menu = menu_action.menu()
+            if menu:
+                self._ensure_menu_shortcut_space(menu)
 
     def _setup_shortcuts(self):
-        if not task.is_sandboxed():
-            binds = [
-                ("Ctrl+S", self.save_file),
-                ("Ctrl+Shift+S", self.save_file_as),
-                ("Ctrl+O", self.open_file),
-                ("Ctrl+N", self.new_file),
-                ("Ctrl+W", self.close_current_tab),
-                ("Ctrl+Tab", self.cycle_next_tab),
-                ("F5", self.Drun),
-                ("Ctrl+F5", task.compile),
-                ("Ctrl+I", self.issues),
-                ("Ctrl+B", self.toggle_sidebar),
-                ("Ctrl+F", lambda: self._ed(lambda ed: ed.open_find(False))),
-                ("Ctrl+R", lambda: self._ed(lambda ed: ed.open_find(True))),
-                ("F1", util.docs),
-                ("Ctrl+T", self.toggle_terminal),
-                ("Ctrl+G", lambda: git.open_git_manager(self)),
-                ("F2", util.about),
-                ("Ctrl+,", self.open_preferences),
-                ("Ctrl+Shift+O", self.open_project_folder)
-            ]
-        else:
-            binds = [
-                ("Ctrl+S", self.save_file),
-                ("Ctrl+Shift+S", self.save_file_as),
-                ("Ctrl+O", self.open_file),
-                ("Ctrl+N", self.new_file),
-                ("Ctrl+W", self.close_current_tab),
-                ("Ctrl+Tab", self.cycle_next_tab),
-                ("Ctrl+I", self.issues),
-                ("Ctrl+B", self.toggle_sidebar),
-                ("Ctrl+F", lambda: self._ed(lambda ed: ed.open_find(False))),
-                ("Ctrl+R", lambda: self._ed(lambda ed: ed.open_find(True))),
-                ("F1", util.docs),
-                ("F2", util.about),
-                ("Ctrl+,", self.open_preferences),
-                ("Ctrl+Shift+O", self.open_project_folder)
-            ]
+        binds = [
+            ("Ctrl+Tab", self.cycle_next_tab),
+            ("Ctrl+B", self.toggle_sidebar),
+            ("Ctrl+F", lambda: self._ed(lambda ed: ed.open_find(False))),
+            ("Ctrl+R", lambda: self._ed(lambda ed: ed.open_find(True))),
+        ]
         for seq, fn in binds:
             action = QAction(self)
             action.setShortcut(QKeySequence(seq))

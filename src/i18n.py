@@ -12,6 +12,7 @@ SUPPORTED_LANGUAGES = {
     "nl": "Nederlands",
     "pl": "Polski",
     "tr": "Türkçe",
+    "bn": "Bengali",
 }
 
 _current_lang = "en"
