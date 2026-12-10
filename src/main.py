@@ -116,6 +116,7 @@ class AntimatterApp(QMainWindow):
         self.tree.doubleClicked.connect(self._on_tree_double_clicked)
 
         self.project_root = None
+        self.project_name = None
 
         for col in range(1, 4):
             self.tree.setColumnHidden(col, True)
@@ -157,10 +158,12 @@ class AntimatterApp(QMainWindow):
 
     def _update_window_title(self):
         if self.project_root:
-            name = os.path.basename(self.project_root.rstrip(os.sep)) or self.project_root
-            self.sidebar_dock.setWindowTitle(t("dock.file_manager_project", name=name))
-            self.setWindowTitle(f"{name} - Comical Antimatter")
+            self.project_name = os.path.basename(self.project_root.rstrip(os.sep)) or self.project_root
+            self.sidebar_dock.setWindowTitle(t("dock.file_manager_project", name=self.project_name))
+            self.setWindowTitle(f"{self.project_name} - Comical Antimatter")
+            discord.update_rpc(project=self.project_name)
         else:
+            self.project_name = None
             self.sidebar_dock.setWindowTitle(t("dock.file_manager"))
             self.setWindowTitle("Comical Antimatter")
         self.sidebar_dock.toggleViewAction().setText(t("dock.file_manager"))
@@ -512,9 +515,9 @@ class AntimatterApp(QMainWindow):
         self.tabs.setCurrentIndex(index)
 
         if file_path and not discord.is_custom:
-            discord.update_rpc(file_path, is_file_path=True)
+            discord.update_rpc(file_path, is_file_path=True, project=self.project_name)
         elif not discord.is_custom:
-            discord.update_rpc(None)
+            discord.update_rpc(None, project=self.project_name)
 
         return editor
 
@@ -562,14 +565,14 @@ class AntimatterApp(QMainWindow):
     def _on_tab_changed(self, index):
         editor = self.get_current_editor()
         if not editor:
-            discord.update_rpc(None)
+            discord.update_rpc(None, project=self.project_name)
             return
         path = self.tabs_data[editor]["path"]
 
         if path and not discord.is_custom:
-            discord.update_rpc(path, is_file_path=True)
+            discord.update_rpc(path, is_file_path=True, project=self.project_name)
         elif not discord.is_custom:
-            discord.update_rpc(None)
+            discord.update_rpc(None, project=self.project_name)
 
     def close_tab_by_widget(self, widget):
         idx = self.tabs.indexOf(widget)
@@ -669,7 +672,7 @@ class AntimatterApp(QMainWindow):
                 editor.start_lsp(path2)
             if hasattr(editor, "set_file_path"):
                 editor.set_file_path(path2)
-            discord.update_rpc(filename)
+            discord.update_rpc(filename, is_file_path=False, project=self.project_name)
             return True
         except Exception as e:
             QMessageBox.critical(self, t("dialog.save_error.title"), t("dialog.save_error.body", err=e))
@@ -716,21 +719,23 @@ class AntimatterApp(QMainWindow):
             self, t("dialog.run_file"), "", "Python (*.py);;All files (*.*)"
         )
         if path3:
-            cmd = f'python "{path3}"' if platform.system() == "Windows" else f"python3 {path3}"
+            cmd = f'python "{path3}"\n' if platform.system() == "Windows" else f'python3 "{path3}"\n'
             if hasattr(self.terminal_widget, "write"):
-                self.terminal_widget.write((cmd).encode("utf-8"))
+                self.terminal_widget.write(cmd.encode("utf-8"))
             self.terminal_widget.set_focus()
 
     def closeEvent(self, event):
         for widget in list(self.tabs_data):
-            widget.shutdown()
             if not self._confirm_discard(widget):
                 event.ignore()
                 return
+        for widget in list(self.tabs_data):
+            widget.shutdown()
+        discord.disconnect()
         super().closeEvent(event)
 
     def show_files(self):
-        self.sidebar_dock.toggleViewAction()
+        self.toggle_sidebar()
 
     def issues(self):
         ed = self.get_current_editor()
