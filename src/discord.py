@@ -29,24 +29,33 @@ def init_discord():
                     )
                     break
                 except Exception:
+                    RPC = None
                     continue
     except Exception as e:
         print(f"Discord RPC Error: {e}")
 
 
-def update_rpc(filename=None, is_file_path=True):
+def update_rpc(filename=None, is_file_path=True, project=None):
     global RPC, is_custom, RPC_START_TIME
     if is_custom or not RPC:
         return
     try:
         if filename:
-            display_name = Path(filename).name if is_file_path else filename
-            details = t("discord.rpc.editing_file", name=display_name)
+            name = Path(filename).name if is_file_path else filename
+            tr_editing = t("discord.rpc.editing_file")
+            details = f"{tr_editing}: {name}"
         else:
             details = t("discord.rpc.editing_untitled")
+          
+        if project:  
+            tr_project = t("project_name")
+            state = f"{tr_project}: {project}"
+        else:
+            state = None
 
         RPC.update(
             details=details,
+            state=state,
             start=RPC_START_TIME,
             large_image="image",
             large_text="Antimatter",
@@ -62,11 +71,12 @@ def custom():
         t("discord.custom.title"),
         t("discord.custom.prompt"),
     )
-    if not ok or not message:
+    if not ok or not message.strip():
         return
     try:
         RPC.update(
-            details=message,
+            details=message.strip(),
+            state=None,
             start=RPC_START_TIME,
             large_image="image",
             large_text="Antimatter",
