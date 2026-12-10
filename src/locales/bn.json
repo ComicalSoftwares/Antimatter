@@ -23,7 +23,7 @@
   "term.paste": "পেস্ট\tCtrl+Shift+V",
   "term.select_all": "সব নির্বাচন করুন\tCtrl+Shift+A",
   "discord.rpc.idle": "একেবারেই কিছু করছি না",
-  "discord.rpc.editing_file": "{name} সম্পাদনা করছি",
+  "discord.rpc.editing_file": " সম্পাদনা করছি",
   "discord.rpc.editing_untitled": "নামহীন ফাইল সম্পাদনা করছি",
   "discord.custom.title": "কাস্টম Discord RPC স্ট্যাটাস",
   "discord.custom.prompt": "আপনার RPC কার্ডে যে বার্তাটি দেখাতে চান তা লিখুন",
@@ -182,5 +182,6 @@
   "pref.discord_rpc": "Discord Rich Presence চালু করুন",
   "pref.lsp_enabled": "কোড কমপ্লিশন (শুধু Python)",
   "pref.restart.title": "পুনরায় চালু করা প্রয়োজন",
-  "pref.restart.body": "কিছু পরিবর্তন কার্যকর হতে অ্যাপটি পুনরায় চালু করতে হবে।"
+  "pref.restart.body": "কিছু পরিবর্তন কার্যকর হতে অ্যাপটি পুনরায় চালু করতে হবে।",
+  "project_name": "প্রজেক্ট"
 }

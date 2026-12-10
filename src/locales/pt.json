@@ -23,7 +23,7 @@
   "term.paste": "Colar\tCtrl+Shift+V",
   "term.select_all": "Selecionar tudo\tCtrl+Shift+A",
   "discord.rpc.idle": "Fazendo absolutamente nada",
-  "discord.rpc.editing_file": "Editando {name}",
+  "discord.rpc.editing_file": "Editando",
   "discord.rpc.editing_untitled": "Editando um arquivo sem título",
   "discord.custom.title": "Custom Discord RPC Status",
   "discord.custom.prompt": "Enter the message that you wish to have on your RPC Card",
@@ -182,5 +182,6 @@
   "pref.discord_rpc": "Ativar Discord Rich Presence",
   "pref.lsp_enabled": "Autocompletar código (somente Python)",
   "pref.restart.title": "Reinicialização necessária",
-  "pref.restart.body": "Algumas alterações podem não entrar em vigor até a próxima reinicialização."
+  "pref.restart.body": "Algumas alterações podem não entrar em vigor até a próxima reinicialização.",
+  "project_name": "Projeto"
 }

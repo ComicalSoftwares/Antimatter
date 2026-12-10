@@ -23,7 +23,7 @@
   "term.paste": "Yapıştır\tCtrl+Shift+V",
   "term.select_all": "Tümünü Seç\tCtrl+Shift+A",
   "discord.rpc.idle": "Hiçbir şey yapmıyor",
-  "discord.rpc.editing_file": "{name} düzenleniyor",
+  "discord.rpc.editing_file": "Düzenleme",
   "discord.rpc.editing_untitled": "Adsız dosya düzenleniyor",
   "discord.custom.title": "Custom Discord RPC Status",
   "discord.custom.prompt": "Enter the message that you wish to have on your RPC Card",
@@ -182,5 +182,6 @@
   "pref.discord_rpc": "Discord Rich Presence'ı Etkinleştir",
   "pref.lsp_enabled": "Kod tamamlama (yalnızca Python)",
   "pref.restart.title": "Yeniden Başlatma Gerekli",
-  "pref.restart.body": "Yaptığınız bazı değişiklikler bir sonraki yeniden başlatmaya kadar geçerli olmayabilir."
+  "pref.restart.body": "Yaptığınız bazı değişiklikler bir sonraki yeniden başlatmaya kadar geçerli olmayabilir.",
+  "project_name": "Proje"
 }

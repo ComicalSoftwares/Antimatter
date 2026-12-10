@@ -23,7 +23,7 @@
   "term.paste": "Einfügen\tStrg+Umschalt+V",
   "term.select_all": "Alles auswählen\tStrg+Umschalt+A",
   "discord.rpc.idle": "Tut absolut nichts",
-  "discord.rpc.editing_file": "Bearbeitet {name}",
+  "discord.rpc.editing_file": "Bearbeitet",
   "discord.rpc.editing_untitled": "Bearbeitet eine unbenannte Datei",
   "discord.custom.title": "Custom Discord RPC Status",
   "discord.custom.prompt": "Enter the message that you wish to have on your RPC Card",
@@ -182,5 +182,6 @@
   "pref.discord_rpc": "Discord Rich Presence aktivieren",
   "pref.lsp_enabled": "Code-Vervollständigung (nur Python)",
   "pref.restart.title": "Neustart erforderlich",
-  "pref.restart.body": "Einige Änderungen werden möglicherweise erst nach einem Neustart wirksam."
+  "pref.restart.body": "Einige Änderungen werden möglicherweise erst nach einem Neustart wirksam.",
+  "project_name": "Projekt"
 }

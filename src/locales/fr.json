@@ -23,7 +23,7 @@
   "term.paste": "Coller\tCtrl+Shift+V",
   "term.select_all": "Tout sélectionner\tCtrl+Shift+A",
   "discord.rpc.idle": "Ne fait absolument rien",
-  "discord.rpc.editing_file": "Modifie {name}",
+  "discord.rpc.editing_file": "Modification de",
   "discord.rpc.editing_untitled": "Modifie un fichier sans titre",
   "discord.custom.title": "Statut Discord RPC personnalisé",
   "discord.custom.prompt": "Entrez le message à afficher sur votre carte RPC",
@@ -182,5 +182,6 @@
   "pref.discord_rpc": "Activer Discord Rich Presence",
   "pref.lsp_enabled": "Complétion de code (Python uniquement)",
   "pref.restart.title": "Redémarrage requis",
-  "pref.restart.body": "Certaines modifications ne prendront effet qu'après un redémarrage."
+  "pref.restart.body": "Certaines modifications ne prendront effet qu'après un redémarrage.",
+  "project_name": "Projet"
 }

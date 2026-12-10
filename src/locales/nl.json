@@ -23,7 +23,7 @@
   "term.paste": "Plakken\tCtrl+Shift+V",
   "term.select_all": "Alles selecteren\tCtrl+Shift+A",
   "discord.rpc.idle": "Doet helemaal niets",
-  "discord.rpc.editing_file": "Bewerkt {name}",
+  "discord.rpc.editing_file": "Bewerkt",
   "discord.rpc.editing_untitled": "Bewerkt een naamloos bestand",
   "discord.custom.title": "Custom Discord RPC Status",
   "discord.custom.prompt": "Enter the message that you wish to have on your RPC Card",
@@ -182,5 +182,6 @@
   "pref.discord_rpc": "Discord Rich Presence inschakelen",
   "pref.lsp_enabled": "Code-aanvullingen (alleen Python)",
   "pref.restart.title": "Herstart vereist",
-  "pref.restart.body": "Sommige wijzigingen worden mogelijk pas van kracht na een herstart."
+  "pref.restart.body": "Sommige wijzigingen worden mogelijk pas van kracht na een herstart.",
+  "project_name": "Project"
 }
