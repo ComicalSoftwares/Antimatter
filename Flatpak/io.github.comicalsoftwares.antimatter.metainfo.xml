@@ -195,8 +195,8 @@
         <p>Added smooth scrolling and translations.</p>
         <ul>
           <li>More rounded corners on the UI.</li>
-          <li>Smoother scrolling on the editor.</li>
-          <li>Antimatter now supports, French, Turkish, German, Polish and more..</li>
+          <li>Smoother scrolling on the code editor.</li>
+          <li>Antimatter now supports, French, Turkish, German, Polish, Bengal and more..</li>
           <li>Changing some core settings now requires restarting the app.</li>
         </ul>
       </description>
