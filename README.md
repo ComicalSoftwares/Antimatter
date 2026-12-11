@@ -46,7 +46,7 @@ Antimatter is free and open-source under the MIT License.
 | :--- | :--- | :--- | :--- |
 | **Linux** | Flathub | Latest stable | [Get it on Flathub](https://flathub.org/en/apps/io.github.comicalsoftwares.antimatter) |
 | **Linux** | GitHub Releases | Latest stable / Nightly | [Get it from GitHub Releases](https://github.com/ComicalSoftwares/Antimatter/releases) |
-| **Windows (Legacy)** | GitHub Releases | `v1.6` stable (New installer in the works) | [Download the Installer](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe) |
+| **Windows** | GitHub Releases | Latest stable | [Download the Installer](https://github.com/ComicalSoftwares/Antimatter/releases/download/1.6/antimatter_setup.exe) |
 
 ## How does it work?
 Antimatter heavily relies on these dependencies from first and third-party libraries in order to operate correctly.
