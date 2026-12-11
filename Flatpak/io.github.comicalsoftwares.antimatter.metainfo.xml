@@ -190,14 +190,18 @@
   </screenshots>
 
   <releases>
-    <release version="2.1" date="2026-12-07">
+    <release version="2.1" date="2026-12-10">
       <description translate="no">
         <p>Added smooth scrolling and translations.</p>
         <ul>
           <li>More rounded corners on the UI.</li>
           <li>Smoother scrolling on the code editor.</li>
-          <li>Antimatter now supports, French, Turkish, German, Polish, Bengal and more..</li>
+          <li>Antimatter now supports French, Turkish, German, Polish, Bengal and more..</li>
           <li>Changing some core settings now requires restarting the app.</li>
+          <li>Discord RPC now shows which project you're working on.</li>
+          <li>Translated app and store listing details.</li>
+          <li>Text does not overlap when window size is too small.</li>
+          <li>Bigger new window size for more comfortable editing experience.</li>
         </ul>
       </description>
     </release>

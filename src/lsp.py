@@ -1,8 +1,11 @@
 import asyncio
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
+
+IS_WINDOWS = sys.platform == "win32"
 
 LANG_SERVERS = {
     "python": [sys.executable, "-m", "pylsp"],
@@ -31,6 +34,36 @@ def _find_venv_python(root_path):
             if candidate.exists():
                 return str(candidate)
     return None
+
+
+def _windows_python_lsp_cmd(root_path):
+    if not getattr(sys, "frozen", False):
+        return [sys.executable, "-m", "pylsp"]
+
+    if root_path:
+        venv_py = _find_venv_python(root_path)
+        if venv_py and os.path.exists(venv_py):
+            return [venv_py, "-m", "pylsp"]
+
+    exe_name = os.path.basename(sys.executable).lower()
+    for candidate in ("py", "python", "python3"):
+        found = shutil.which(candidate)
+        if found and os.path.basename(found).lower() != exe_name:
+            if candidate == "py":
+                return [found, "-3", "-m", "pylsp"]
+            return [found, "-m", "pylsp"]
+
+    pylsp_exe = shutil.which("pylsp")
+    if pylsp_exe and os.path.basename(pylsp_exe).lower() != exe_name:
+        return [pylsp_exe]
+
+    return None
+
+
+def _resolve_server_cmd(language, root_path):
+    if IS_WINDOWS and language == "python":
+        return _windows_python_lsp_cmd(root_path)
+    return LANG_SERVERS.get(language)
 
 
 class LspClient:
@@ -69,7 +102,7 @@ class LspClient:
             return await self._start(language, root_path)
 
     async def _start(self, language, root_path):
-        cmd = LANG_SERVERS.get(language)
+        cmd = _resolve_server_cmd(language, root_path)
         if not cmd:
             print(f"[LSP] No language server configured for '{language}'.")
             return False
