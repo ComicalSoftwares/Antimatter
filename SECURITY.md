@@ -12,7 +12,7 @@ Please **do not** open issues for older or unsupported releases.
 
 Antimatter is designed to be a safe IDE that works reliably both online and offline. If you spot a security flaw in the codebase, please open an issue here. If a flaw lies in a dependency rather than in Antimatter itself, please report it to that dependency's official repository instead.
 
-If the flaw is severe, do not wait—contact me as soon as possible via email or Discord:
+If the flaw is severe, do not wait..contact me as soon as possible via email or Discord:
 
 - **Discord username**: `rockysus`
 - **Personal email**: `elhaddajanir@gmail.com`
