@@ -183,5 +183,16 @@
   "pref.lsp_enabled": "Podpowiedzi kodu (tylko Python)",
   "pref.restart.title": "Wymagane ponowne uruchomienie",
   "pref.restart.body": "Niektóre zmiany mogą nie działać do czasu ponownego uruchomienia.",
-  "project_name": "Projekt"
+  "project_name": "Projekt",
+  "menu.task.reformat": "Przeformatuj kod\tCtrl+Shift+R",
+  "menu.task.symbol": "Zmień nazwę symbolu\tCtrl+Shift+F",
+  "task.reformat.title": "Przeformatuj kod",
+  "task.reformat.scope_prompt": "Co chcesz sformatować za pomocą Ruff?",
+  "task.reformat.current_file": "Bieżący plik",
+  "task.reformat.entire_dir": "Cały folder projektu",
+  "task.reformat.done": "Formatowanie zakończone.",
+  "task.symbol.title": "Zmień nazwę symbolu",
+  "task.symbol.prompt": "Zmień nazwę „{name}” na:",
+  "task.symbol.lsp_required": "Serwer Python LSP musi działać na zapisanym pliku .py, aby zmieniać nazwy symboli.",
+  "task.symbol.no_results": "Nie znaleziono odwołań do zmiany nazwy tego symbolu."
 }

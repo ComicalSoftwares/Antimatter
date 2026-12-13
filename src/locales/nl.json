@@ -183,5 +183,16 @@
   "pref.lsp_enabled": "Code-aanvullingen (alleen Python)",
   "pref.restart.title": "Herstart vereist",
   "pref.restart.body": "Sommige wijzigingen worden mogelijk pas van kracht na een herstart.",
-  "project_name": "Project"
+  "project_name": "Project",
+  "menu.task.reformat": "Code opnieuw formatteren\tCtrl+Shift+R",
+  "menu.task.symbol": "Symbool hernoemen\tCtrl+Shift+F",
+  "task.reformat.title": "Code opnieuw formatteren",
+  "task.reformat.scope_prompt": "Wat wil je formatteren met Ruff?",
+  "task.reformat.current_file": "Huidig bestand",
+  "task.reformat.entire_dir": "Volledige projectmap",
+  "task.reformat.done": "Formatteren voltooid.",
+  "task.symbol.title": "Symbool hernoemen",
+  "task.symbol.prompt": "'{name}' hernoemen naar:",
+  "task.symbol.lsp_required": "Python LSP moet actief zijn op een opgeslagen .py-bestand om symbolen te hernoemen.",
+  "task.symbol.no_results": "Geen verwijzingen gevonden om dit symbool te hernoemen."
 }

@@ -183,5 +183,16 @@
   "pref.lsp_enabled": "Kod tamamlama (yalnızca Python)",
   "pref.restart.title": "Yeniden Başlatma Gerekli",
   "pref.restart.body": "Yaptığınız bazı değişiklikler bir sonraki yeniden başlatmaya kadar geçerli olmayabilir.",
-  "project_name": "Proje"
+  "project_name": "Proje",
+  "menu.task.reformat": "Kodu Yeniden Biçimlendir\tCtrl+Shift+R",
+  "menu.task.symbol": "Sembolü Yeniden Adlandır\tCtrl+Shift+F",
+  "task.reformat.title": "Kodu Yeniden Biçimlendir",
+  "task.reformat.scope_prompt": "Ruff ile neyi biçimlendirmek istiyorsunuz?",
+  "task.reformat.current_file": "Geçerli Dosya",
+  "task.reformat.entire_dir": "Tüm Proje Klasörü",
+  "task.reformat.done": "Biçimlendirme tamamlandı.",
+  "task.symbol.title": "Sembolü Yeniden Adlandır",
+  "task.symbol.prompt": "'{name}' sembolünü şununla yeniden adlandır:",
+  "task.symbol.lsp_required": "Sembolleri yeniden adlandırmak için kaydedilmiş bir .py dosyasında Python LSP çalışıyor olmalıdır.",
+  "task.symbol.no_results": "Bu sembol için yeniden adlandırma referansı bulunamadı."
 }
