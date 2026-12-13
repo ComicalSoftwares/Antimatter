@@ -2,6 +2,8 @@ import os
 import re
 import asyncio
 import threading
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 from PyQt6.QtCore import (
     Qt,
     QRect,
@@ -33,6 +35,8 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLineEdit,
     QToolButton,
+    QInputDialog,
+    QMessageBox,
 )
 from lsp import LspClient
 from i18n import t
@@ -629,6 +633,7 @@ class FindBar(QFrame):
 
 class LspSignals(QObject):
     completions_ready = pyqtSignal(list)
+    rename_ready = pyqtSignal(object)
 
 
 class AntimatterEditor(QFrame):
@@ -659,6 +664,7 @@ class AntimatterEditor(QFrame):
         self.loop = asyncio.new_event_loop()
         self.lsp_signals = LspSignals()
         self.lsp_signals.completions_ready.connect(self._display_popup)
+        self.lsp_signals.rename_ready.connect(self._on_rename_ready)
 
         threading.Thread(target=self._run_async_loop, daemon=True).start()
 
@@ -943,6 +949,91 @@ class AntimatterEditor(QFrame):
 
         asyncio.run_coroutine_threadsafe(get_comp(), self.loop)
 
+    def rename_symbol(self):
+        if not self.lsp_enabled or not self.lsp.running:
+            QMessageBox.information(
+                self, t("task.symbol.title"), t("task.symbol.lsp_required")
+            )
+            return
+
+        cursor = self.text.textCursor()
+        cursor.select(QTextCursor.SelectionType.WordUnderCursor)
+        old_name = cursor.selectedText().strip()
+        if not old_name or not old_name.isidentifier():
+            return
+
+        new_name, ok = QInputDialog.getText(
+            self,
+            t("task.symbol.title"),
+            t("task.symbol.prompt", name=old_name),
+            text=old_name,
+        )
+        new_name = new_name.strip()
+        if (
+            not ok
+            or not new_name
+            or new_name == old_name
+            or not new_name.isidentifier()
+        ):
+            return
+
+        if self.lsp_timer.isActive():
+            self.lsp_timer.stop()
+            self._send_lsp_change()
+
+        cur = self.text.textCursor()
+        line, col = cur.blockNumber(), cur.columnNumber()
+
+        async def do_rename():
+            edits = await self.lsp.rename(line, col, new_name)
+            self.lsp_signals.rename_ready.emit(edits)
+
+        asyncio.run_coroutine_threadsafe(do_rename(), self.loop)
+
+    def _on_rename_ready(self, edits_by_uri):
+        if not edits_by_uri:
+            QMessageBox.information(
+                self, t("task.symbol.title"), t("task.symbol.no_results")
+            )
+            return
+
+        win = self.window()
+        for uri, edits in edits_by_uri.items():
+            file_path = os.path.abspath(url2pathname(urlparse(uri).path))
+            if (
+                self._current_file_path
+                and os.path.abspath(self._current_file_path) == file_path
+            ):
+                self._apply_text_edits(edits)
+            elif hasattr(win, "apply_edits_to_file"):
+                win.apply_edits_to_file(file_path, edits)
+
+    def _apply_text_edits(self, edits):
+        doc = self.text.document()
+
+        def pos_to_offset(line, char):
+            block = doc.findBlockByNumber(line)
+            if not block.isValid():
+                return doc.characterCount() - 1
+            return block.position() + min(char, max(0, block.length() - 1))
+
+        resolved = []
+        for ed in edits:
+            r = ed["range"]
+            start = pos_to_offset(r["start"]["line"], r["start"]["character"])
+            end = pos_to_offset(r["end"]["line"], r["end"]["character"])
+            resolved.append((start, end, ed.get("newText", "")))
+        resolved.sort(key=lambda x: (x[0], x[1]), reverse=True)
+
+        edit_cursor = QTextCursor(doc)
+        edit_cursor.beginEditBlock()
+        for start, end, new_text in resolved:
+            c = QTextCursor(doc)
+            c.setPosition(start)
+            c.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+            c.insertText(new_text)
+        edit_cursor.endEditBlock()
+
     def _display_popup(self, completions):
         self._close_popup()
         if self.comp_popup:
@@ -1022,6 +1113,8 @@ class AntimatterEditor(QFrame):
             menu.addSeparator()
             comp_act = menu.addAction(t("ctx.completions"))
             comp_act.triggered.connect(self.show_completions)
+            rename_act = menu.addAction(t("menu.task.symbol").partition("\t")[0])
+            rename_act.triggered.connect(self.rename_symbol)
 
         menu.exec(self.text.mapToGlobal(pos))
 
