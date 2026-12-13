@@ -131,8 +131,12 @@ class LspClient:
                 "capabilities": {
                     "textDocument": {
                         "completion": {"completionItem": {"snippetSupport": False}},
+                        "rename": {"prepareSupport": False},
                     },
-                    "workspace": {"configuration": True},
+                    "workspace": {
+                        "configuration": True,
+                        "workspaceEdit": {"documentChanges": True},
+                    },
                 },
             },
             timeout=self.INIT_TIMEOUT,
@@ -266,6 +270,35 @@ class LspClient:
                 }
             )
         return completions
+
+    async def rename(self, line, col, new_name):
+        if not self.running or not self._uri or not new_name:
+            return None
+
+        result = await self._request(
+            "textDocument/rename",
+            {
+                "textDocument": {"uri": self._uri},
+                "position": {"line": line, "character": col},
+                "newName": new_name,
+            },
+            timeout=self.REQUEST_TIMEOUT,
+        )
+        if not result:
+            return None
+
+        edits_by_uri = {}
+        if "documentChanges" in result and result["documentChanges"]:
+            for change in result["documentChanges"]:
+                td = change.get("textDocument", {})
+                uri = td.get("uri")
+                if uri:
+                    edits_by_uri.setdefault(uri, []).extend(change.get("edits", []))
+        elif "changes" in result and result["changes"]:
+            for uri, edits in result["changes"].items():
+                edits_by_uri.setdefault(uri, []).extend(edits)
+
+        return edits_by_uri or None
 
     async def _request(self, method, params, timeout=None):
         if not self.alive:
