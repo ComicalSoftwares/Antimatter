@@ -28,7 +28,7 @@ from PyQt6.QtWidgets import (
     QMenu,
     QInputDialog,
     QStackedWidget,
-    QGraphicsDropShadowEffect,
+    QGraphicsColorizeEffect,
     QLabel,
 )
 import codeview
@@ -286,6 +286,11 @@ class AntimatterApp(QMainWindow):
             act_rename = menu.addAction(t("tree.rename"))
             act_delete = menu.addAction(t("tree.delete"))
 
+        act_reformat = None
+        if index.isValid() and (is_dir or path.lower().endswith(".py")):
+            menu.addSeparator()
+            act_reformat = menu.addAction(t("menu.task.reformat").partition("\t")[0])
+
         menu.addSeparator()
         act_reveal = menu.addAction(t("tree.show_in_explorer"))
 
@@ -305,6 +310,11 @@ class AntimatterApp(QMainWindow):
             self._tree_rename_item(path)
         elif action == act_delete and path:
             self._tree_delete_item(path)
+        elif act_reformat and action == act_reformat and path:
+            if is_dir:
+                self._reformat_directory(path)
+            else:
+                self._reformat_path_on_disk(path)
         elif action == act_reveal:
             self._tree_show_in_explorer(path or target_folder)
 
@@ -494,6 +504,12 @@ class AntimatterApp(QMainWindow):
             self._add_menu_action(task_menu, "menu.task.run", self.Drun, "F5")
             self._add_menu_action(task_menu, "menu.task.build", task.compile, "Ctrl+F5")
         self._add_menu_action(task_menu, "menu.task.issues", self.issues, "Ctrl+I")
+        self._add_menu_action(
+            task_menu, "menu.task.reformat", self.reformat_code, "Ctrl+Shift+R"
+        )
+        self._add_menu_action(
+            task_menu, "menu.task.symbol", self.rename_symbol, "Ctrl+Shift+F"
+        )
 
         tools_menu = menubar.addMenu(t("menu.tools"))
         if not task.is_sandboxed():
@@ -844,6 +860,176 @@ class AntimatterApp(QMainWindow):
         ed = self.get_current_editor()
         dlg = IssuesDialog(ed, self)
         dlg.exec()
+
+    def rename_symbol(self):
+        ed = self.get_current_editor()
+        if ed:
+            ed.rename_symbol()
+
+    def apply_edits_to_file(self, file_path, edits):
+        for widget, data in self.tabs_data.items():
+            p = data.get("path")
+            if p and os.path.abspath(p) == file_path:
+                data["editor"]._apply_text_edits(edits)
+                return
+
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                lines = f.read().splitlines(keepends=True)
+
+            ordered = sorted(
+                edits,
+                key=lambda e: (
+                    e["range"]["start"]["line"],
+                    e["range"]["start"]["character"],
+                ),
+                reverse=True,
+            )
+            for ed in ordered:
+                s = ed["range"]["start"]
+                e = ed["range"]["end"]
+                new_text = ed.get("newText", "")
+                if s["line"] == e["line"]:
+                    line_str = lines[s["line"]]
+                    lines[s["line"]] = (
+                        line_str[: s["character"]]
+                        + new_text
+                        + line_str[e["character"] :]
+                    )
+                else:
+                    first = lines[s["line"]][: s["character"]]
+                    last = lines[e["line"]][e["character"] :]
+                    lines[s["line"] : e["line"] + 1] = [first + new_text + last]
+
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.writelines(lines)
+        except Exception as e:
+            QMessageBox.critical(self, t("common.error"), str(e))
+
+    def _run_ruff_format(self, target_path):
+        return subprocess.run(
+            [sys.executable, "-m", "ruff", "format", target_path],
+            capture_output=True,
+            text=True,
+        )
+
+    def _reload_open_tabs_from_disk(self, target_path=None):
+        norm_target = os.path.abspath(target_path) if target_path else None
+        for widget, data in self.tabs_data.items():
+            path = data.get("path")
+            if not path or not os.path.exists(path):
+                continue
+            norm_path = os.path.abspath(path)
+            if norm_target:
+                if os.path.isfile(norm_target) and norm_path != norm_target:
+                    continue
+                if os.path.isdir(norm_target) and not norm_path.startswith(
+                    norm_target + os.sep
+                ):
+                    continue
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    new_text = f.read()
+                ed = data["editor"]
+                if ed.get() != new_text:
+                    cur = ed.text.textCursor()
+                    pos = cur.position()
+                    ed.text.setPlainText(new_text)
+                    cur.setPosition(min(pos, len(new_text)))
+                    ed.text.setTextCursor(cur)
+                    self.mark_tab_saved(ed)
+            except Exception:
+                pass
+
+    def reformat_code(self):
+        ed = self.get_current_editor()
+        path = self.get_current_path()
+
+        if ed and path and path.lower().endswith(".py"):
+            if self.project_root and os.path.isdir(self.project_root):
+                box = QMessageBox(self)
+                box.setWindowTitle(t("task.reformat.title"))
+                box.setText(t("task.reformat.scope_prompt"))
+                btn_file = box.addButton(
+                    t("task.reformat.current_file"), QMessageBox.ButtonRole.AcceptRole
+                )
+                btn_dir = box.addButton(
+                    t("task.reformat.entire_dir"), QMessageBox.ButtonRole.ActionRole
+                )
+                box.addButton(QMessageBox.StandardButton.Cancel)
+                box.exec()
+                clicked = box.clickedButton()
+                if clicked == btn_file:
+                    self._reformat_single_file(path)
+                elif clicked == btn_dir:
+                    self._reformat_directory(self.project_root)
+            else:
+                self._reformat_single_file(path)
+            return
+
+        target_dir = self.project_root
+        if not target_dir or not os.path.isdir(target_dir):
+            target_dir = QFileDialog.getExistingDirectory(
+                self, t("dialog.open_folder"), QDir.homePath()
+            )
+        if target_dir:
+            self._reformat_directory(target_dir)
+
+    def _reformat_single_file(self, path):
+        if not self.save_file():
+            return
+        self._reformat_path_on_disk(path)
+
+    def _reformat_path_on_disk(self, path):
+        norm = os.path.abspath(path)
+        for widget, data in list(self.tabs_data.items()):
+            p = data.get("path")
+            if p and os.path.abspath(p) == norm and data["modified"]:
+                try:
+                    with open(p, "w", encoding="utf-8") as f:
+                        f.write(data["editor"].get())
+                    self.mark_tab_saved(data["editor"])
+                except Exception as e:
+                    QMessageBox.critical(self, t("common.error"), str(e))
+                    return
+
+        res = self._run_ruff_format(path)
+        if res.returncode != 0:
+            QMessageBox.critical(
+                self, t("task.reformat.title"), res.stderr or res.stdout
+            )
+            return
+        self._reload_open_tabs_from_disk(path)
+
+    def _reformat_directory(self, folder):
+        norm_folder = os.path.abspath(folder)
+        for widget, data in list(self.tabs_data.items()):
+            p = data.get("path")
+            if (
+                p
+                and data["modified"]
+                and os.path.abspath(p).startswith(norm_folder + os.sep)
+            ):
+                try:
+                    with open(p, "w", encoding="utf-8") as f:
+                        f.write(data["editor"].get())
+                    self.mark_tab_saved(data["editor"])
+                except Exception as e:
+                    QMessageBox.critical(self, t("common.error"), str(e))
+                    return
+
+        res = self._run_ruff_format(folder)
+        if res.returncode != 0:
+            QMessageBox.critical(
+                self, t("task.reformat.title"), res.stderr or res.stdout
+            )
+            return
+        self._reload_open_tabs_from_disk(folder)
+        QMessageBox.information(
+            self,
+            t("task.reformat.title"),
+            (res.stdout or t("task.reformat.done")).strip(),
+        )
 
 
 if __name__ == "__main__":
