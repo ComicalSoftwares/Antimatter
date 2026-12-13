@@ -2,8 +2,16 @@
 
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QFormLayout, QGroupBox, QCheckBox,
-    QSpinBox, QFontComboBox, QComboBox, QDialogButtonBox, QMessageBox
+    QDialog,
+    QVBoxLayout,
+    QFormLayout,
+    QGroupBox,
+    QCheckBox,
+    QSpinBox,
+    QFontComboBox,
+    QComboBox,
+    QDialogButtonBox,
+    QMessageBox,
 )
 from i18n import t, SUPPORTED_LANGUAGES
 import settings
@@ -47,8 +55,14 @@ class PreferencesDialog(QDialog):
         form.addRow(t("pref.font"), self.font_box)
         form.addRow(t("pref.font_size"), self.font_size)
         form.addRow(t("pref.tab_width"), self.tab_width)
-        for box in (self.use_spaces, self.word_wrap, self.show_line_numbers,
-                    self.highlight_line, self.auto_indent, self.smooth_scroll):
+        for box in (
+            self.use_spaces,
+            self.word_wrap,
+            self.show_line_numbers,
+            self.highlight_line,
+            self.auto_indent,
+            self.smooth_scroll,
+        ):
             form.addRow(box)
 
         integ_box = QGroupBox(t("pref.group.integrations"))
@@ -64,7 +78,9 @@ class PreferencesDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(
-            lambda: QMessageBox.warning(self, t("pref.restart.title"), t("pref.restart.body"))
+            lambda: QMessageBox.warning(
+                self, t("pref.restart.title"), t("pref.restart.body")
+            )
         )
         buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(
             lambda: self.load_values(settings.DEFAULTS)

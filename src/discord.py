@@ -46,8 +46,8 @@ def update_rpc(filename=None, is_file_path=True, project=None):
             details = f"{tr_editing}: {name}"
         else:
             details = t("discord.rpc.editing_untitled")
-          
-        if project:  
+
+        if project:
             tr_project = t("project_name")
             state = f"{tr_project}: {project}"
         else:

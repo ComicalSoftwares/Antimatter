@@ -22,14 +22,23 @@ class BuildWorker(QThread):
 
     def run(self):
         try:
-            subprocess.run(self.full_cmd, shell=True, cwd=self.cwd, text=True, check=True, capture_output=True)
+            subprocess.run(
+                self.full_cmd,
+                shell=True,
+                cwd=self.cwd,
+                text=True,
+                check=True,
+                capture_output=True,
+            )
             self.finished.emit(True, t("task.build.success"))
         except Exception as e:
             self.finished.emit(False, str(e))
 
 
 def compile():
-    build_template, _ = QFileDialog.getOpenFileName(None, t("task.choose_template"), "", "Text file (*.txt);;All files (*.*)")
+    build_template, _ = QFileDialog.getOpenFileName(
+        None, t("task.choose_template"), "", "Text file (*.txt);;All files (*.*)"
+    )
     dest = QFileDialog.getExistingDirectory(None, t("task.choose_dest"))
     if not build_template or not dest:
         return
@@ -54,11 +63,17 @@ def compile():
             if success:
                 QMessageBox.information(None, t("task.build.done_title"), message)
             else:
-                QMessageBox.critical(None, t("task.build.err_title"), t("task.build.err_body", err=message))
+                QMessageBox.critical(
+                    None,
+                    t("task.build.err_title"),
+                    t("task.build.err_body", err=message),
+                )
 
         worker.finished.connect(on_finished)
         worker.start()
         compile._active_worker = worker
 
     except Exception as e:
-        QMessageBox.critical(None, t("task.build.err_title"), t("task.build.init_err", err=e))
+        QMessageBox.critical(
+            None, t("task.build.err_title"), t("task.build.init_err", err=e)
+        )

@@ -67,7 +67,7 @@ def _resolve_server_cmd(language, root_path):
 
 
 class LspClient:
-    INIT_TIMEOUT = 20       # first start can be slow
+    INIT_TIMEOUT = 20  # first start can be slow
     REQUEST_TIMEOUT = 5
     COMPLETE_TIMEOUT = 3
     MAX_COMPLETIONS = 200
@@ -98,7 +98,7 @@ class LspClient:
         async with self._start_lock:
             if self.running:
                 return True
-            await self.stop()          # clean up any half-started leftovers
+            await self.stop()  # clean up any half-started leftovers
             return await self._start(language, root_path)
 
     async def _start(self, language, root_path):
@@ -123,20 +123,26 @@ class LspClient:
         self._language = language
         self._reader_task = self._loop.create_task(self._read_loop(proc))
 
-        result = await self._request("initialize", {
-            "processId": os.getpid(),
-            "rootUri": path_to_uri(root_path),
-            "capabilities": {
-                "textDocument": {
-                    "completion": {"completionItem": {"snippetSupport": False}},
+        result = await self._request(
+            "initialize",
+            {
+                "processId": os.getpid(),
+                "rootUri": path_to_uri(root_path),
+                "capabilities": {
+                    "textDocument": {
+                        "completion": {"completionItem": {"snippetSupport": False}},
+                    },
+                    "workspace": {"configuration": True},
                 },
-                "workspace": {"configuration": True},
             },
-        }, timeout=self.INIT_TIMEOUT)
+            timeout=self.INIT_TIMEOUT,
+        )
 
         if result is None:
-            print("[LSP] The server didn't answer 'initialize'. "
-                  "Is python-lsp-server installed?")
+            print(
+                "[LSP] The server didn't answer 'initialize'. "
+                "Is python-lsp-server installed?"
+            )
             await self.stop()
             return False
 
@@ -146,8 +152,9 @@ class LspClient:
         venv_python = _find_venv_python(root_path)
         if venv_python:
             settings["plugins"]["jedi"] = {"environment": venv_python}
-        await self._notify("workspace/didChangeConfiguration",
-                           {"settings": {"pylsp": settings}})
+        await self._notify(
+            "workspace/didChangeConfiguration", {"settings": {"pylsp": settings}}
+        )
 
         self._ready = True
         return True
@@ -196,38 +203,50 @@ class LspClient:
             return
         self._uri = path_to_uri(path)
         self._version = 1
-        await self._notify("textDocument/didOpen", {
-            "textDocument": {
-                "uri": self._uri,
-                "languageId": self._language,
-                "version": self._version,
-                "text": text,
+        await self._notify(
+            "textDocument/didOpen",
+            {
+                "textDocument": {
+                    "uri": self._uri,
+                    "languageId": self._language,
+                    "version": self._version,
+                    "text": text,
+                },
             },
-        })
+        )
 
     async def did_change(self, text):
         if not self.running or not self._uri:
             return
         self._version += 1
-        await self._notify("textDocument/didChange", {
-            "textDocument": {"uri": self._uri, "version": self._version},
-            "contentChanges": [{"text": text}],
-        })
+        await self._notify(
+            "textDocument/didChange",
+            {
+                "textDocument": {"uri": self._uri, "version": self._version},
+                "contentChanges": [{"text": text}],
+            },
+        )
 
     async def did_close(self):
         if not self.running or not self._uri:
             return
-        await self._notify("textDocument/didClose", {"textDocument": {"uri": self._uri}})
+        await self._notify(
+            "textDocument/didClose", {"textDocument": {"uri": self._uri}}
+        )
         self._uri = None
 
     async def complete(self, line, col):
         if not self.running or not self._uri:
             return []
 
-        result = await self._request("textDocument/completion", {
-            "textDocument": {"uri": self._uri},
-            "position": {"line": line, "character": col},
-        }, timeout=self.COMPLETE_TIMEOUT)
+        result = await self._request(
+            "textDocument/completion",
+            {
+                "textDocument": {"uri": self._uri},
+                "position": {"line": line, "character": col},
+            },
+            timeout=self.COMPLETE_TIMEOUT,
+        )
 
         if not result:
             return []
@@ -235,15 +254,17 @@ class LspClient:
         items = sorted(items, key=lambda i: i.get("sortText") or i.get("label", ""))
 
         completions = []
-        for item in items[:self.MAX_COMPLETIONS]:
+        for item in items[: self.MAX_COMPLETIONS]:
             label = item.get("label", "")
             if not label:
                 continue
-            completions.append({
-                "label": label,
-                "insert": item.get("insertText") or label,
-                "kind": item.get("kind"),
-            })
+            completions.append(
+                {
+                    "label": label,
+                    "insert": item.get("insertText") or label,
+                    "kind": item.get("kind"),
+                }
+            )
         return completions
 
     async def _request(self, method, params, timeout=None):
@@ -292,10 +313,10 @@ class LspClient:
         try:
             while True:
                 length = 0
-                while True:                       # headers
+                while True:  # headers
                     raw = await proc.stdout.readline()
                     if not raw:
-                        return                    # server closed its output
+                        return  # server closed its output
                     line = raw.decode("ascii", "ignore").strip()
                     if not line:
                         break

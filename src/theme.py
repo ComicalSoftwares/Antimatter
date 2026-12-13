@@ -2,12 +2,13 @@
 
 from PyQt6.QtGui import QFont
 from pathlib import Path
+
 ASSETS = (Path(__file__).resolve().parent / "assets").as_posix()
 
-BG = "#19191a"            # editor / terminal
-BG_ALT = "#1e1e1e"        # sidebar
-BG_CHROME = "#363636"     # window, tab bar
-BG_PANEL = "#2a2a2e"      # dock titles, hover
+BG = "#19191a"  # editor / terminal
+BG_ALT = "#1e1e1e"  # sidebar
+BG_CHROME = "#363636"  # window, tab bar
+BG_PANEL = "#2a2a2e"  # dock titles, hover
 BG_MENU = "#181825"
 BORDER = "#313244"
 FG = "#D8DEE9"
@@ -25,12 +26,27 @@ WARN = "#e5c07b"
 OK = "#98c379"
 
 SYNTAX = {
-    "kw": "#c678dd", "const": "#d19a66", "builtin": "#e5c07b", "func": "#61afef",
-    "defn": "#61afef", "cls": "#e5c07b", "str": "#98c379", "comment": "#5c6370",
-    "num": "#d19a66", "deco": "#56b6c2", "self": "#e06c75",
+    "kw": "#c678dd",
+    "const": "#d19a66",
+    "builtin": "#e5c07b",
+    "func": "#61afef",
+    "defn": "#61afef",
+    "cls": "#e5c07b",
+    "str": "#98c379",
+    "comment": "#5c6370",
+    "num": "#d19a66",
+    "deco": "#56b6c2",
+    "self": "#e06c75",
 }
 
-MONO_FAMILIES = ["Consolas", "Cascadia Mono", "JetBrains Mono", "DejaVu Sans Mono", "Menlo", "Monospace"]
+MONO_FAMILIES = [
+    "Consolas",
+    "Cascadia Mono",
+    "JetBrains Mono",
+    "DejaVu Sans Mono",
+    "Menlo",
+    "Monospace",
+]
 
 
 def mono_font(size=13):
@@ -40,6 +56,7 @@ def mono_font(size=13):
     f.setStyleHint(QFont.StyleHint.Monospace)
     f.setFixedPitch(True)
     return f
+
 
 tab_bar = """
             QTabWidget::pane {
@@ -80,7 +97,7 @@ tab_bar = """
                 border-radius: 7px;
             }
         """
-        
+
 window = """
             QMainWindow {
                 background-color: #363636;
@@ -149,7 +166,7 @@ window = """
                 
             }
         """
-        
+
 context_menu = """
             QMenu {
                 background-color: #181825;
@@ -167,7 +184,7 @@ context_menu = """
                 margin: 4px 8px;
             }
         """
-        
+
 menubar = """
             QMenuBar { background-color: #363636; color: #cdd6f4; }
             QMenuBar::item:selected { background-color: #5400ba; }
@@ -193,7 +210,7 @@ close = """
                 color: #d6544b;
             }
         """
-        
+
 code = """
             QPlainTextEdit {
                 background-color: #19191a;
@@ -203,7 +220,7 @@ code = """
                 selection-background-color: #2e3c64;
             }
         """
-        
+
 findbar = """
             FindBar {
                 background: #19191a;
@@ -222,18 +239,18 @@ findbar = """
                 padding: 5px;
                 font-size: 15px;
             }"""
-            
+
 popup = """
             QListWidget { background-color: #181825; color: #cdd6f4; border: 1px solid #313244; }
             QListWidget::item:selected { background-color: #313244; color: #ffffff; }
         """
-        
+
 git_tab = """
             QTabWidget::pane { border: 1px solid #313244; background: #19191a; border-radius: 6px; }
             QTabBar::tab { background: #2a2a2e; color: #a6adc8; padding: 6px 14px; margin-right: 2px; border-top-left-radius: 4px; border-top-right-radius: 4px; }
             QTabBar::tab:selected { background: #19191a; color: #cdd6f4; border-bottom: 2px solid #89b4fa; }
         """
-        
+
 diff_browser = """
             background-color: #141415; color: #cdd6f4;
             font-family: Consolas;
@@ -290,7 +307,7 @@ issues = """
                 color: white;
             }
         """
-        
+
 terminal = """
             QPlainTextEdit {
                 background-color: #1e1e1e;
@@ -300,7 +317,7 @@ terminal = """
                 border-radius: 15px;
             }
         """
-        
+
 close_btn = """
         QPushButton {
             background-color: #1f1f1f;
@@ -313,8 +330,8 @@ close_btn = """
             background-color: #45475a;
         }
     """
-    
-btn = '''
+
+btn = """
 QPushButton {
     background-color: #242426;
     color: #f2f2f5;
@@ -328,8 +345,8 @@ QPushButton:hover {
 QPushButton:pressed {
     background-color: #1c1c1e;
 }
-'''
-    
+"""
+
 settings = """
 QDialog { background: #1e1e1e; }
 QGroupBox {

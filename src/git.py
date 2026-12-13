@@ -1,8 +1,20 @@
 from pathlib import Path
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QTabWidget, QWidget,
-    QTableWidget, QTableWidgetItem, QTextBrowser, QPushButton,
-    QLineEdit, QLabel, QMessageBox, QHeaderView, QSplitter, QFileDialog
+    QDialog,
+    QVBoxLayout,
+    QHBoxLayout,
+    QTabWidget,
+    QWidget,
+    QTableWidget,
+    QTableWidgetItem,
+    QTextBrowser,
+    QPushButton,
+    QLineEdit,
+    QLabel,
+    QMessageBox,
+    QHeaderView,
+    QSplitter,
+    QFileDialog,
 )
 from PyQt6.QtCore import Qt, QDir
 from PyQt6.QtGui import QColor
@@ -40,7 +52,9 @@ class GitManagerDialog(QDialog):
         repo_lbl = QLabel(t("git.repo_label", path=self.project_dir))
         repo_lbl.setStyleSheet("color: #6c7086; font-size: 11px;")
         close_btn = QPushButton(t("common.close"))
-        close_btn.setStyleSheet("background-color: #1f1f1f; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 4px;")
+        close_btn.setStyleSheet(
+            "background-color: #1f1f1f; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 4px;"
+        )
         close_btn.clicked.connect(self.accept)
 
         bottom_layout.addWidget(repo_lbl)
@@ -60,9 +74,15 @@ class GitManagerDialog(QDialog):
         self.status_table = QTableWidget()
         self.status_table.verticalHeader().setVisible(False)
         self.status_table.setColumnCount(2)
-        self.status_table.setHorizontalHeaderLabels([t("git.col.status"), t("git.col.path")])
-        self.status_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        self.status_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        self.status_table.setHorizontalHeaderLabels(
+            [t("git.col.status"), t("git.col.path")]
+        )
+        self.status_table.horizontalHeader().setSectionResizeMode(
+            0, QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.status_table.horizontalHeader().setSectionResizeMode(
+            1, QHeaderView.ResizeMode.Stretch
+        )
         self.status_table.setStyleSheet(self.table_stylesheet())
         self.status_table.itemSelectionChanged.connect(self.load_selected_diff)
         self.status_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -70,11 +90,15 @@ class GitManagerDialog(QDialog):
 
         btn_box = QHBoxLayout()
         stage_btn = QPushButton(t("git.stage_selected"))
-        stage_btn.setStyleSheet("background-color: #313244; color: #a6e3a1; border: none; padding: 8px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;")
+        stage_btn.setStyleSheet(
+            "background-color: #313244; color: #a6e3a1; border: none; padding: 8px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;"
+        )
         stage_btn.clicked.connect(self.stage_selected)
 
         refresh_btn = QPushButton(t("git.refresh_list"))
-        refresh_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 8px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;")
+        refresh_btn.setStyleSheet(
+            "background-color: #313244; color: #cdd6f4; border: none; padding: 8px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;"
+        )
         refresh_btn.clicked.connect(self.refresh_status)
 
         btn_box.addWidget(stage_btn)
@@ -82,7 +106,9 @@ class GitManagerDialog(QDialog):
         left_layout.addLayout(btn_box)
 
         stage_all_btn = QPushButton(t("git.stage_all"))
-        stage_all_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 8px; border-radius: 15px;")
+        stage_all_btn.setStyleSheet(
+            "background-color: #313244; color: #cdd6f4; border: none; padding: 8px; border-radius: 15px;"
+        )
         stage_all_btn.clicked.connect(self.stage_all)
 
         left_layout.addWidget(stage_all_btn)
@@ -90,11 +116,15 @@ class GitManagerDialog(QDialog):
         left_layout.addWidget(QLabel(t("git.commit_section")))
         self.commit_input = QLineEdit()
         self.commit_input.setPlaceholderText(t("git.commit_placeholder"))
-        self.commit_input.setStyleSheet("background-color: #19191a; color: #cdd6f4; border: 1px solid #313244; padding: 6px; border-radius: 15px;")
+        self.commit_input.setStyleSheet(
+            "background-color: #19191a; color: #cdd6f4; border: 1px solid #313244; padding: 6px; border-radius: 15px;"
+        )
         left_layout.addWidget(self.commit_input)
 
         commit_btn = QPushButton(t("git.commit_btn"))
-        commit_btn.setStyleSheet("background-color: #89b4fa; color: #1e1e1e; font-weight: bold; border: none; padding: 6px; border-radius: 14px;")
+        commit_btn.setStyleSheet(
+            "background-color: #89b4fa; color: #1e1e1e; font-weight: bold; border: none; padding: 6px; border-radius: 14px;"
+        )
         commit_btn.clicked.connect(self.do_commit)
         left_layout.addWidget(commit_btn)
 
@@ -120,11 +150,15 @@ class GitManagerDialog(QDialog):
         layout = QVBoxLayout(widget)
         layout.addWidget(QLabel(t("git.commit_history")))
         self.log_browser = QTextBrowser()
-        self.log_browser.setStyleSheet("background-color: #141415; color: #cdd6f4; border: none; font-family: Consolas; font-size: 12px; border-radius: 15px;")
+        self.log_browser.setStyleSheet(
+            "background-color: #141415; color: #cdd6f4; border: none; font-family: Consolas; font-size: 12px; border-radius: 15px;"
+        )
         layout.addWidget(self.log_browser)
 
         log_btn = QPushButton(t("git.refresh_log"))
-        log_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 6px; border-radius: 14px;")
+        log_btn.setStyleSheet(
+            "background-color: #313244; color: #cdd6f4; border: none; padding: 6px; border-radius: 14px;"
+        )
         log_btn.clicked.connect(self.refresh_log)
         layout.addWidget(log_btn)
 
@@ -140,13 +174,19 @@ class GitManagerDialog(QDialog):
         form2_layout = QHBoxLayout()
         self.remote_url_input = QLineEdit()
         self.remote_url_input.setPlaceholderText(t("git.remote_placeholder"))
-        self.remote_url_input.setStyleSheet("background-color: #19191a; color: #cdd6f4; border: 1px solid #313244; padding: 6px; border-radius: 15px;")
+        self.remote_url_input.setStyleSheet(
+            "background-color: #19191a; color: #cdd6f4; border: 1px solid #313244; padding: 6px; border-radius: 15px;"
+        )
 
         init_repo_btn = QPushButton(t("git.init_remote"))
-        init_repo_btn.setStyleSheet("background-color: #313244; color: #89b4fa; border: none; padding: 8px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;")
+        init_repo_btn.setStyleSheet(
+            "background-color: #313244; color: #89b4fa; border: none; padding: 8px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;"
+        )
         init_repo_btn.clicked.connect(self.set_remote_repo)
         clone_repo_btn = QPushButton(t("git.clone_repo"))
-        clone_repo_btn.setStyleSheet("background-color: #313244; color: #89b4fa; border: none; padding: 8px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;")
+        clone_repo_btn.setStyleSheet(
+            "background-color: #313244; color: #89b4fa; border: none; padding: 8px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;"
+        )
         clone_repo_btn.clicked.connect(self.clone_git_repo)
 
         form_layout.addWidget(QLabel(t("git.remote_url")))
@@ -159,14 +199,20 @@ class GitManagerDialog(QDialog):
         sync_box = QHBoxLayout()
 
         self.branch_input = QLineEdit("main")
-        self.branch_input.setStyleSheet("background-color: #19191a; color: #cdd6f4; border: 2px solid #313244; padding: 6px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;")
+        self.branch_input.setStyleSheet(
+            "background-color: #19191a; color: #cdd6f4; border: 2px solid #313244; padding: 6px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;"
+        )
 
         pull_btn = QPushButton(t("git.pull"))
-        pull_btn.setStyleSheet("background-color: #313244; color: #89b4fa; border: 1px solid #313244; padding: 8px; border-radius: none;")
+        pull_btn.setStyleSheet(
+            "background-color: #313244; color: #89b4fa; border: 1px solid #313244; padding: 8px; border-radius: none;"
+        )
         pull_btn.clicked.connect(self.do_pull)
 
         push_btn = QPushButton(t("git.push"))
-        push_btn.setStyleSheet("background-color: #89b4fa; color: #1e1e1e; font-weight: bold; border: none; padding: 8px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;")
+        push_btn.setStyleSheet(
+            "background-color: #89b4fa; color: #1e1e1e; font-weight: bold; border: none; padding: 8px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;"
+        )
         push_btn.clicked.connect(self.do_push)
 
         sync_box.addWidget(QLabel(t("git.branch")))
@@ -185,7 +231,14 @@ class GitManagerDialog(QDialog):
     def refresh_status(self):
         self.status_table.setRowCount(0)
         try:
-            res = subprocess.run("git status --porcelain", cwd=self.project_dir, shell=True, text=True, check=True, capture_output=True)
+            res = subprocess.run(
+                "git status --porcelain",
+                cwd=self.project_dir,
+                shell=True,
+                text=True,
+                check=True,
+                capture_output=True,
+            )
             lines = res.stdout.strip().splitlines()
             row = 0
             for line in lines:
@@ -223,8 +276,23 @@ class GitManagerDialog(QDialog):
             return
         filepath = self.status_table.item(items[0].row(), 1).text()
         try:
-            res = subprocess.run(["git", "diff", "--", filepath], cwd=self.project_dir, check=True, text=True, capture_output=True)
-            diff_text = res.stdout.strip() or subprocess.run(["git", "diff", "--cached", "--", filepath], cwd=self.project_dir, check=True, text=True, capture_output=True).stdout.strip()
+            res = subprocess.run(
+                ["git", "diff", "--", filepath],
+                cwd=self.project_dir,
+                check=True,
+                text=True,
+                capture_output=True,
+            )
+            diff_text = (
+                res.stdout.strip()
+                or subprocess.run(
+                    ["git", "diff", "--cached", "--", filepath],
+                    cwd=self.project_dir,
+                    check=True,
+                    text=True,
+                    capture_output=True,
+                ).stdout.strip()
+            )
             if not diff_text:
                 diff_text = t("git.no_diff")
 
@@ -249,31 +317,57 @@ class GitManagerDialog(QDialog):
             return
         filepath = self.status_table.item(items[0].row(), 1).text()
         try:
-            subprocess.run(["git", "add", filepath], cwd=self.project_dir, check=True, capture_output=True, text=True)
+            subprocess.run(
+                ["git", "add", filepath],
+                cwd=self.project_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
             self.refresh_status()
         except subprocess.CalledProcessError as e:
-            QMessageBox.critical(self, t("common.error"), e.stderr or e.stdout or str(e))
+            QMessageBox.critical(
+                self, t("common.error"), e.stderr or e.stdout or str(e)
+            )
 
     def stage_all(self):
         try:
-            subprocess.run(["git", "add", "."], cwd=self.project_dir, check=True, capture_output=True, text=True)
+            subprocess.run(
+                ["git", "add", "."],
+                cwd=self.project_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
             self.refresh_status()
         except subprocess.CalledProcessError as e:
-            QMessageBox.critical(self, t("common.error"), e.stderr or e.stdout or str(e))
+            QMessageBox.critical(
+                self, t("common.error"), e.stderr or e.stdout or str(e)
+            )
 
     def do_commit(self):
         msg = self.commit_input.text().strip()
         if not msg:
-            QMessageBox.warning(self, t("git.commit_msg_req.title"), t("git.commit_msg_req.body"))
+            QMessageBox.warning(
+                self, t("git.commit_msg_req.title"), t("git.commit_msg_req.body")
+            )
             return
         try:
-            subprocess.run(["git", "commit", "-m", msg], cwd=self.project_dir, check=True, capture_output=True, text=True)
+            subprocess.run(
+                ["git", "commit", "-m", msg],
+                cwd=self.project_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
             self.commit_input.clear()
             self.refresh_status()
             self.refresh_log()
             QMessageBox.information(self, t("common.success"), t("git.commit_ok"))
         except subprocess.CalledProcessError as e:
-            QMessageBox.critical(self, t("common.error"), e.stderr or e.stdout or str(e))
+            QMessageBox.critical(
+                self, t("common.error"), e.stderr or e.stdout or str(e)
+            )
 
     def refresh_log(self):
         try:
@@ -300,14 +394,14 @@ class GitManagerDialog(QDialog):
                         f'<div style="margin-bottom: 6px;">'
                         f'<span style="color: #a6e3a1; font-size: 20px; font-weight: bold;">{short_hash}</span> '
                         f'<span style="color: #e6f4ea; font-size: 20px; font-weight: bold;">{subject}</span>'
-                        f'</div>'
+                        f"</div>"
                     )
                 else:
                     entries.append(
                         f'<div style="margin-bottom: 3px;">'
                         f'<span style="color: #cba6f7; font-size: 13px;">{short_hash}</span> '
                         f'<span style="color: #cdd6f4; font-size: 13px;">{subject}</span>'
-                        f'</div>'
+                        f"</div>"
                     )
 
             self.log_browser.setHtml("".join(entries))
@@ -321,44 +415,87 @@ class GitManagerDialog(QDialog):
         if not url:
             return
         try:
-            subprocess.run(["git", "init"], cwd=self.project_dir, check=True, capture_output=True, text=True)
-            subprocess.run(["git", "remote", "add", "origin", url], cwd=self.project_dir, check=True, capture_output=True, text=True)
+            subprocess.run(
+                ["git", "init"],
+                cwd=self.project_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            subprocess.run(
+                ["git", "remote", "add", "origin", url],
+                cwd=self.project_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
             QMessageBox.information(self, t("common.success"), t("git.remote_added"))
         except subprocess.CalledProcessError as e:
-            QMessageBox.critical(self, t("common.error"), e.stderr or e.stdout or str(e))
+            QMessageBox.critical(
+                self, t("common.error"), e.stderr or e.stdout or str(e)
+            )
 
     def clone_git_repo(self):
         url = self.remote_url_input.text().strip()
         if not url:
             return
         try:
-            subprocess.run(["git", "clone", url], cwd=self.project_dir, check=True, capture_output=True, text=True)
+            subprocess.run(
+                ["git", "clone", url],
+                cwd=self.project_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
             QMessageBox.information(self, t("common.success"), t("git.cloned"))
         except subprocess.CalledProcessError as e:
-            QMessageBox.critical(self, t("common.error"), e.stderr or e.stdout or str(e))
+            QMessageBox.critical(
+                self, t("common.error"), e.stderr or e.stdout or str(e)
+            )
 
     def do_pull(self):
         branch = self.branch_input.text().strip() or "main"
         try:
-            subprocess.run(["git", "pull", "origin", branch], cwd=self.project_dir, check=True, capture_output=True, text=True)
+            subprocess.run(
+                ["git", "pull", "origin", branch],
+                cwd=self.project_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
             QMessageBox.information(self, t("common.success"), t("git.pulled"))
             self.refresh_log()
         except subprocess.CalledProcessError as e:
-            QMessageBox.critical(self, t("common.error"), e.stderr or e.stdout or str(e))
+            QMessageBox.critical(
+                self, t("common.error"), e.stderr or e.stdout or str(e)
+            )
 
     def do_push(self):
         branch = self.branch_input.text().strip() or "main"
         try:
-            subprocess.run(["git", "push", "origin", branch], cwd=self.project_dir, check=True, capture_output=True, text=True)
-            QMessageBox.information(self, t("common.success"), t("git.pushed", branch=branch))
+            subprocess.run(
+                ["git", "push", "origin", branch],
+                cwd=self.project_dir,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            QMessageBox.information(
+                self, t("common.success"), t("git.pushed", branch=branch)
+            )
         except subprocess.CalledProcessError as e:
-            QMessageBox.critical(self, t("common.error"), e.stderr or e.stdout or str(e))
+            QMessageBox.critical(
+                self, t("common.error"), e.stderr or e.stdout or str(e)
+            )
 
 
 def open_git_manager(parent_window=None):
     current_path = None
     if parent_window:
-        if hasattr(parent_window, "get_project_root") and parent_window.get_project_root():
+        if (
+            hasattr(parent_window, "get_project_root")
+            and parent_window.get_project_root()
+        ):
             current_path = parent_window.get_project_root()
         elif hasattr(parent_window, "get_current_path"):
             current_path = parent_window.get_current_path()
@@ -367,7 +504,9 @@ def open_git_manager(parent_window=None):
         current_path = os.path.dirname(current_path)
 
     if not current_path or not os.path.exists(current_path):
-        current_path = QFileDialog.getExistingDirectory(parent_window, t("dialog.open_folder"), QDir.homePath())
+        current_path = QFileDialog.getExistingDirectory(
+            parent_window, t("dialog.open_folder"), QDir.homePath()
+        )
         if not current_path:
             return
 
