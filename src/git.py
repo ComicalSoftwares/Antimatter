@@ -1,28 +1,33 @@
+import hashlib
+import html
+import os
+import subprocess
 from pathlib import Path
+
+from PyQt6.QtCore import QDir, QSettings, Qt
+from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
+    QComboBox,
     QDialog,
-    QVBoxLayout,
+    QFileDialog,
     QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QSizePolicy,
+    QSplitter,
     QTabWidget,
-    QWidget,
     QTableWidget,
     QTableWidgetItem,
     QTextBrowser,
-    QPushButton,
-    QLineEdit,
-    QLabel,
-    QMessageBox,
-    QHeaderView,
-    QSplitter,
-    QFileDialog,
+    QVBoxLayout,
+    QWidget,
 )
-from PyQt6.QtCore import Qt, QDir
-from PyQt6.QtGui import QColor
-from i18n import t
+
 import theme
-import subprocess
-import os
-import html
+from i18n import t
 
 BASE_DIR = Path(__file__).resolve().parent
 ICON_PATH = str(BASE_DIR / "AppIcon.png")
@@ -31,7 +36,11 @@ ICON_PATH = str(BASE_DIR / "AppIcon.png")
 class GitManagerDialog(QDialog):
     def __init__(self, project_dir=None, parent=None):
         super().__init__(parent)
-        self.project_dir = project_dir or os.getcwd()
+        self.project_dir = os.path.abspath(project_dir or os.getcwd())
+        self.settings = QSettings("ComicalSoftwares", "Antimatter")
+        self._syncing_branches = False
+        self._current_branch = "main"
+
         self.setWindowTitle(t("git.title", name=os.path.basename(self.project_dir)))
         self.resize(800, 550)
         self.setStyleSheet("background-color: #1e1e1e; color: #cdd6f4;")
@@ -62,7 +71,137 @@ class GitManagerDialog(QDialog):
         bottom_layout.addWidget(close_btn)
         layout.addLayout(bottom_layout)
 
+        self.refresh_branches()
         self.refresh_status()
+
+    def _repo_settings_key(self):
+        norm = os.path.normcase(os.path.realpath(self.project_dir))
+        digest = hashlib.sha256(norm.encode("utf-8")).hexdigest()[:16]
+        return f"git/last_branch/{digest}"
+
+    def _remembered_branch(self):
+        val = self.settings.value(self._repo_settings_key(), "", type=str)
+        return val.strip() if val else ""
+
+    def _save_branch(self, branch):
+        branch = (branch or "").strip()
+        if branch:
+            self._current_branch = branch
+            self.settings.setValue(self._repo_settings_key(), branch)
+
+    def _git_current_branch(self):
+        try:
+            res = subprocess.run(
+                ["git", "branch", "--show-current"],
+                cwd=self.project_dir,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            branch = res.stdout.strip()
+            if branch:
+                return branch
+        except subprocess.CalledProcessError:
+            return None
+
+        try:
+            res = subprocess.run(
+                ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+                cwd=self.project_dir,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            ref = res.stdout.strip()
+            if ref and ref != "HEAD":
+                return ref
+        except subprocess.CalledProcessError:
+            pass
+        return None
+
+    def _git_branches(self):
+        branches = []
+        try:
+            res = subprocess.run(
+                ["git", "branch", "--format=%(refname:short)"],
+                cwd=self.project_dir,
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            for line in res.stdout.splitlines():
+                name = line.strip()
+                if name and name not in branches:
+                    branches.append(name)
+        except subprocess.CalledProcessError:
+            pass
+        return branches
+
+    def refresh_branches(self, preferred_branch=None):
+        git_active = self._git_current_branch()
+        branches = self._git_branches()
+        remembered = self._remembered_branch()
+
+        target = (
+            (preferred_branch or "").strip()
+            or (git_active or "").strip()
+            or remembered
+            or self._current_branch
+            or "main"
+        )
+
+        if target and target not in branches:
+            branches.insert(0, target)
+        if not branches:
+            branches = ["main"]
+
+        self._syncing_branches = True
+        try:
+            self.branch_combo.clear()
+            self.branch_combo.addItems(branches)
+            idx = self.branch_combo.findText(target)
+            if idx >= 0:
+                self.branch_combo.setCurrentIndex(idx)
+            else:
+                self.branch_combo.setCurrentText(target)
+        finally:
+            self._syncing_branches = False
+
+        if git_active:
+            self._save_branch(git_active)
+        elif preferred_branch:
+            self._save_branch(preferred_branch)
+
+    def _selected_branch(self):
+        return self.branch_combo.currentText().strip() or self._current_branch or "main"
+
+    def _on_branch_selected(self, branch_name):
+        if self._syncing_branches:
+            return
+        branch = (branch_name or "").strip()
+        if not branch:
+            return
+
+        self._save_branch(branch)
+        active = self._git_current_branch()
+        if active and active != branch:
+            existing = self._git_branches()
+            if branch in existing:
+                try:
+                    subprocess.run(
+                        ["git", "checkout", branch],
+                        cwd=self.project_dir,
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.refresh_status()
+                    self.refresh_log()
+                except subprocess.CalledProcessError as e:
+                    QMessageBox.critical(
+                        self, t("common.error"), e.stderr or e.stdout or str(e)
+                    )
+                    self.refresh_branches(preferred_branch=active)
 
     def init_status_tab(self):
         widget = QWidget()
@@ -197,26 +336,79 @@ class GitManagerDialog(QDialog):
         form_layout.addSpacing(15)
 
         sync_box = QHBoxLayout()
+        sync_box.setSpacing(6)
 
-        self.branch_input = QLineEdit("main")
-        self.branch_input.setStyleSheet(
-            "background-color: #19191a; color: #cdd6f4; border: 2px solid #313244; padding: 6px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;"
+        self.branch_combo = QComboBox()
+        self.branch_combo.setEditable(True)
+        self.branch_combo.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
+        self.branch_combo.addItem("main")
+        self.branch_combo.setStyleSheet(
+            """
+            QComboBox {
+                background-color: #19191a;
+                color: #cdd6f4;
+                border: 2px solid #313244;
+                padding: 6px 12px;
+                border-top-right-radius: 15px;
+                border-top-left-radius: 15px;
+            }
+            QComboBox::drop-down {
+                subcontrol-origin: padding;
+                subcontrol-position: top right;
+                width: 26px;
+                border: none;
+                border-top-right-radius: 15px;
+                background-color: transparent;
+            }
+            QComboBox::drop-down:hover {
+                background-color: #313244;
+            }
+            QComboBox::down-arrow {
+                image: none;
+                border-left: 5px solid transparent;
+                border-right: 5px solid transparent;
+                border-top: 6px solid #cdd6f4;
+                width: 0px;
+                height: 0px;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #19191a;
+                color: #cdd6f4;
+                border: 2px solid #313244;
+                border-radius: 0px;
+                padding: 4px;
+                outline: none;
+            }
+            QComboBox QAbstractItemView::item {
+                padding: 6px 10px;
+                border-radius: 10px;
+                margin: 1px 0px;
+            }
+            QComboBox QAbstractItemView::item:selected,
+            QComboBox QAbstractItemView::item:hover {
+                background-color: #313244;
+                color: #cdd6f4;
+            }
+            """
+        )
+        self.branch_combo.currentTextChanged.connect(self._on_branch_selected)
 
         pull_btn = QPushButton(t("git.pull"))
         pull_btn.setStyleSheet(
-            "background-color: #313244; color: #89b4fa; border: 1px solid #313244; padding: 8px; border-radius: none;"
+            "background-color: #313244; color: #89b4fa; border: 2px solid #313244; padding: 6px 10px; border-top-left-radius: 15px; border-bottom-left-radius: 15px;"
         )
         pull_btn.clicked.connect(self.do_pull)
 
         push_btn = QPushButton(t("git.push"))
         push_btn.setStyleSheet(
-            "background-color: #89b4fa; color: #1e1e1e; font-weight: bold; border: none; padding: 8px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;"
+            "background-color: #89b4fa; color: #1e1e1e; font-weight: bold; border: 2px solid #89b4fa; padding: 6px 10px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;"
         )
         push_btn.clicked.connect(self.do_push)
 
         sync_box.addWidget(QLabel(t("git.branch")))
-        sync_box.addWidget(self.branch_input)
+        sync_box.addWidget(self.branch_combo, 1)
         sync_box.addWidget(pull_btn)
         sync_box.addWidget(push_btn)
 
@@ -363,6 +555,7 @@ class GitManagerDialog(QDialog):
             self.commit_input.clear()
             self.refresh_status()
             self.refresh_log()
+            self.refresh_branches()
             QMessageBox.information(self, t("common.success"), t("git.commit_ok"))
         except subprocess.CalledProcessError as e:
             QMessageBox.critical(
@@ -429,6 +622,7 @@ class GitManagerDialog(QDialog):
                 capture_output=True,
                 text=True,
             )
+            self.refresh_branches()
             QMessageBox.information(self, t("common.success"), t("git.remote_added"))
         except subprocess.CalledProcessError as e:
             QMessageBox.critical(
@@ -447,6 +641,7 @@ class GitManagerDialog(QDialog):
                 capture_output=True,
                 text=True,
             )
+            self.refresh_branches()
             QMessageBox.information(self, t("common.success"), t("git.cloned"))
         except subprocess.CalledProcessError as e:
             QMessageBox.critical(
@@ -454,7 +649,8 @@ class GitManagerDialog(QDialog):
             )
 
     def do_pull(self):
-        branch = self.branch_input.text().strip() or "main"
+        branch = self._selected_branch()
+        self._save_branch(branch)
         try:
             subprocess.run(
                 ["git", "pull", "origin", branch],
@@ -465,13 +661,15 @@ class GitManagerDialog(QDialog):
             )
             QMessageBox.information(self, t("common.success"), t("git.pulled"))
             self.refresh_log()
+            self.refresh_branches(preferred_branch=branch)
         except subprocess.CalledProcessError as e:
             QMessageBox.critical(
                 self, t("common.error"), e.stderr or e.stdout or str(e)
             )
 
     def do_push(self):
-        branch = self.branch_input.text().strip() or "main"
+        branch = self._selected_branch()
+        self._save_branch(branch)
         try:
             subprocess.run(
                 ["git", "push", "origin", branch],
@@ -480,6 +678,7 @@ class GitManagerDialog(QDialog):
                 capture_output=True,
                 text=True,
             )
+            self.refresh_branches(preferred_branch=branch)
             QMessageBox.information(
                 self, t("common.success"), t("git.pushed", branch=branch)
             )
