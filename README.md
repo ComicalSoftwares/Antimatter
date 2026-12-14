@@ -22,9 +22,6 @@
 A modern, fast, and responsive Python/Markdown IDE built using **Python and PyQt6**.
 </div>
 
-> [!Important]
-> Antimatter is currently in **Maintenance mode**. New PRs that add features will be closed. Only bugfixes will be done.
-
 > [!WARNING]
 > Antimatter is currently in **BETA**. While absolutely usable as a daily driver, don't uninstall your main IDE just yet!
 > 
