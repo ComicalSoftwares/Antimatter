@@ -183,5 +183,16 @@
   "pref.lsp_enabled": "Autocompletado de código (solo Python)",
   "pref.restart.title": "Reinicio requerido",
   "pref.restart.body": "Algunos cambios pueden no aplicarse hasta el próximo reinicio.",
-  "project_name": "Proyecto"
+  "project_name": "Proyecto",
+  "menu.task.reformat": "Reformatear código\tCtrl+Shift+R",
+  "menu.task.symbol": "Renombrar símbolo\tCtrl+Shift+F",
+  "task.reformat.title": "Reformatear código",
+  "task.reformat.scope_prompt": "¿Qué quieres formatear con Ruff?",
+  "task.reformat.current_file": "Archivo actual",
+  "task.reformat.entire_dir": "Toda la carpeta del proyecto",
+  "task.reformat.done": "Formato completado.",
+  "task.symbol.title": "Renombrar símbolo",
+  "task.symbol.prompt": "Renombrar «{name}» a:",
+  "task.symbol.lsp_required": "El servidor LSP de Python debe estar ejecutándose en un archivo .py guardado para renombrar símbolos.",
+  "task.symbol.no_results": "No se encontraron referencias para renombrar este símbolo."
 }

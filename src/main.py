@@ -5,14 +5,32 @@ import subprocess
 import shutil
 from pathlib import Path
 from PyQt6.QtCore import Qt, QDir, QUrl
-from PyQt6.QtGui import QIcon, QAction, QKeySequence, QFileSystemModel, QDesktopServices, QPixmap, QColor
-from PyQt6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout,
-    QTabWidget, QFileDialog, QMessageBox, QPushButton, QTreeView,
-    QDockWidget, QMenu, QInputDialog, QStackedWidget,
-    QGraphicsColorizeEffect, QLabel
+from PyQt6.QtGui import (
+    QIcon,
+    QAction,
+    QKeySequence,
+    QFileSystemModel,
+    QDesktopServices,
+    QPixmap,
+    QColor,
 )
-
+from PyQt6.QtWidgets import (
+    QApplication,
+    QMainWindow,
+    QWidget,
+    QVBoxLayout,
+    QTabWidget,
+    QFileDialog,
+    QMessageBox,
+    QPushButton,
+    QTreeView,
+    QDockWidget,
+    QMenu,
+    QInputDialog,
+    QStackedWidget,
+    QGraphicsColorizeEffect,
+    QLabel,
+)
 import codeview
 import task
 import util
@@ -64,7 +82,12 @@ class AntimatterApp(QMainWindow):
 
         logo_label = QLabel()
         if os.path.exists(icon_path):
-            pixmap = QPixmap(icon_path).scaled(130, 130, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            pixmap = QPixmap(icon_path).scaled(
+                130,
+                130,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
             logo_label.setPixmap(pixmap)
             effect = QGraphicsColorizeEffect(logo_label)
             effect.setColor(QColor("#363636"))
@@ -75,7 +98,9 @@ class AntimatterApp(QMainWindow):
 
         self.title_label = QLabel(t("welcome.title"))
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.title_label.setStyleSheet("color: white; font-family: 'Consolas', 'Cantarell'; font-size: 30px; font-weight: bold; background: transparent;")
+        self.title_label.setStyleSheet(
+            "color: white; font-family: 'Consolas', 'Cantarell'; font-size: 30px; font-weight: bold; background: transparent;"
+        )
 
         center_container = QWidget()
         center_container.setStyleSheet("background: transparent;")
@@ -84,7 +109,9 @@ class AntimatterApp(QMainWindow):
         center_layout.setSpacing(12)
         self.start_label = QLabel(t("welcome.subtitle"), center_container)
         self.start_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.start_label.setStyleSheet("color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 15px; font-weight: bold; background: transparent;")
+        self.start_label.setStyleSheet(
+            "color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 15px; font-weight: bold; background: transparent;"
+        )
 
         center_layout.addWidget(logo_label)
         center_layout.addWidget(self.title_label)
@@ -97,10 +124,14 @@ class AntimatterApp(QMainWindow):
 
         self.footer_label = QLabel(f"v.{util.CURRENT_VERSION}")
         self.footer_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.footer_label.setStyleSheet("color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;")
+        self.footer_label.setStyleSheet(
+            "color: #8a79a3; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;"
+        )
         self.footer_label2 = QLabel(t("welcome.footer"))
         self.footer_label2.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.footer_label2.setStyleSheet("color: white; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;")
+        self.footer_label2.setStyleSheet(
+            "color: white; font-family: 'Consolas', 'Cantarell'; font-size: 13px; background: transparent;"
+        )
         welcome_layout.addWidget(self.footer_label)
         welcome_layout.addWidget(self.footer_label2)
 
@@ -124,8 +155,13 @@ class AntimatterApp(QMainWindow):
         # File Dock Sidebar
         self.sidebar_dock = QDockWidget(t("dock.file_manager"), self)
         self.sidebar_dock.setWidget(self.tree)
-        self.sidebar_dock.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetClosable | QDockWidget.DockWidgetFeature.DockWidgetMovable)
-        self.sidebar_dock.setAllowedAreas(Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea)
+        self.sidebar_dock.setFeatures(
+            QDockWidget.DockWidgetFeature.DockWidgetClosable
+            | QDockWidget.DockWidgetFeature.DockWidgetMovable
+        )
+        self.sidebar_dock.setAllowedAreas(
+            Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea
+        )
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.sidebar_dock)
         self.sidebar_dock.hide()
 
@@ -158,8 +194,12 @@ class AntimatterApp(QMainWindow):
 
     def _update_window_title(self):
         if self.project_root:
-            self.project_name = os.path.basename(self.project_root.rstrip(os.sep)) or self.project_root
-            self.sidebar_dock.setWindowTitle(t("dock.file_manager_project", name=self.project_name))
+            self.project_name = (
+                os.path.basename(self.project_root.rstrip(os.sep)) or self.project_root
+            )
+            self.sidebar_dock.setWindowTitle(
+                t("dock.file_manager_project", name=self.project_name)
+            )
             self.setWindowTitle(f"{self.project_name} - Comical Antimatter")
             discord.update_rpc(project=self.project_name)
         else:
@@ -197,7 +237,9 @@ class AntimatterApp(QMainWindow):
         self._update_window_title()
 
     def open_project_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, t("dialog.open_folder"), QDir.homePath())
+        folder = QFileDialog.getExistingDirectory(
+            self, t("dialog.open_folder"), QDir.homePath()
+        )
         if folder:
             self.load_project_folder(folder)
             self.sidebar_dock.show()
@@ -207,11 +249,17 @@ class AntimatterApp(QMainWindow):
 
     def _show_tree_context_menu(self, position):
         index = self.tree.indexAt(position)
-        path = self.file_model.filePath(index) if index.isValid() else QDir.currentPath()
+        path = (
+            self.file_model.filePath(index) if index.isValid() else QDir.currentPath()
+        )
         is_dir = self.file_model.isDir(index) if index.isValid() else True
 
         menu = QMenu(self)
-        menu.setWindowFlags(menu.windowFlags() | Qt.WindowType.FramelessWindowHint | Qt.WindowType.NoDropShadowWindowHint)
+        menu.setWindowFlags(
+            menu.windowFlags()
+            | Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.NoDropShadowWindowHint
+        )
         menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         menu.setStyleSheet(theme.context_menu)
 
@@ -238,6 +286,11 @@ class AntimatterApp(QMainWindow):
             act_rename = menu.addAction(t("tree.rename"))
             act_delete = menu.addAction(t("tree.delete"))
 
+        act_reformat = None
+        if index.isValid() and (is_dir or path.lower().endswith(".py")):
+            menu.addSeparator()
+            act_reformat = menu.addAction(t("menu.task.reformat").partition("\t")[0])
+
         menu.addSeparator()
         act_reveal = menu.addAction(t("tree.show_in_explorer"))
 
@@ -257,26 +310,39 @@ class AntimatterApp(QMainWindow):
             self._tree_rename_item(path)
         elif action == act_delete and path:
             self._tree_delete_item(path)
+        elif act_reformat and action == act_reformat and path:
+            if is_dir:
+                self._reformat_directory(path)
+            else:
+                self._reformat_path_on_disk(path)
         elif action == act_reveal:
             self._tree_show_in_explorer(path or target_folder)
 
     def _tree_create_file(self, parent_dir):
-        name, ok = QInputDialog.getText(self, t("tree.new_file"), t("tree.new_file.prompt"))
+        name, ok = QInputDialog.getText(
+            self, t("tree.new_file"), t("tree.new_file.prompt")
+        )
         if ok and name.strip():
             target = os.path.join(parent_dir, name.strip())
             try:
                 open(target, "w", encoding="utf-8").close()
             except Exception as e:
-                QMessageBox.critical(self, t("common.error"), t("tree.err.create_file", err=e))
+                QMessageBox.critical(
+                    self, t("common.error"), t("tree.err.create_file", err=e)
+                )
 
     def _tree_create_folder(self, parent_dir):
-        name, ok = QInputDialog.getText(self, t("tree.new_folder"), t("tree.new_folder.prompt"))
+        name, ok = QInputDialog.getText(
+            self, t("tree.new_folder"), t("tree.new_folder.prompt")
+        )
         if ok and name.strip():
             target = os.path.join(parent_dir, name.strip())
             try:
                 os.makedirs(target, exist_ok=True)
             except Exception as e:
-                QMessageBox.critical(self, t("common.error"), t("tree.err.create_folder", err=e))
+                QMessageBox.critical(
+                    self, t("common.error"), t("tree.err.create_folder", err=e)
+                )
 
     def _tree_paste_item(self, target_folder):
         if not self.copied_path or not os.path.exists(self.copied_path):
@@ -313,22 +379,30 @@ class AntimatterApp(QMainWindow):
             else:
                 shutil.copy2(src, dest)
         except Exception as e:
-            QMessageBox.critical(self, t("common.error"), t("tree.err.duplicate", err=e))
+            QMessageBox.critical(
+                self, t("common.error"), t("tree.err.duplicate", err=e)
+            )
 
     def _tree_rename_item(self, old_path):
         p = Path(old_path)
-        new_name, ok = QInputDialog.getText(self, t("tree.rename"), t("tree.rename.prompt"), text=p.name)
+        new_name, ok = QInputDialog.getText(
+            self, t("tree.rename"), t("tree.rename.prompt"), text=p.name
+        )
         if ok and new_name.strip() and new_name.strip() != p.name:
             new_path = p.parent / new_name.strip()
             try:
                 os.rename(old_path, new_path)
             except Exception as e:
-                QMessageBox.critical(self, t("common.error"), t("tree.err.rename", err=e))
+                QMessageBox.critical(
+                    self, t("common.error"), t("tree.err.rename", err=e)
+                )
 
     def _tree_delete_item(self, path):
         reply = QMessageBox.question(
-            self, t("tree.delete.title"), t("tree.delete.body", path=path),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            self,
+            t("tree.delete.title"),
+            t("tree.delete.body", path=path),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if reply == QMessageBox.StandardButton.Yes:
             try:
@@ -337,7 +411,9 @@ class AntimatterApp(QMainWindow):
                 else:
                     os.remove(path)
             except Exception as e:
-                QMessageBox.critical(self, t("common.error"), t("tree.err.delete", err=e))
+                QMessageBox.critical(
+                    self, t("common.error"), t("tree.err.delete", err=e)
+                )
 
     def _tree_show_in_explorer(self, path):
         if platform.system() == "Windows":
@@ -362,7 +438,9 @@ class AntimatterApp(QMainWindow):
             with open(path, "r", encoding="utf-8") as f:
                 content = f.read()
         except Exception as e:
-            QMessageBox.critical(self, t("dialog.open_error.title"), t("dialog.open_error.body", err=e))
+            QMessageBox.critical(
+                self, t("dialog.open_error.title"), t("dialog.open_error.body", err=e)
+            )
             return
 
         filename = Path(path).name
@@ -401,23 +479,37 @@ class AntimatterApp(QMainWindow):
         file_menu = menubar.addMenu(t("menu.file"))
         self._add_menu_action(file_menu, "menu.file.new", self.new_file, "Ctrl+N")
         self._add_menu_action(file_menu, "menu.file.open", self.open_file, "Ctrl+O")
-        self._add_menu_action(file_menu, "menu.file.open_folder", self.open_project_folder, "Ctrl+Shift+O")
+        self._add_menu_action(
+            file_menu, "menu.file.open_folder", self.open_project_folder, "Ctrl+Shift+O"
+        )
         file_menu.addSeparator()
         self._add_menu_action(file_menu, "menu.file.save", self.save_file, "Ctrl+S")
-        self._add_menu_action(file_menu, "menu.file.save_as", self.save_file_as, "Ctrl+Shift+S")
+        self._add_menu_action(
+            file_menu, "menu.file.save_as", self.save_file_as, "Ctrl+Shift+S"
+        )
         file_menu.addSeparator()
-        self._add_menu_action(file_menu, "menu.file.close_tab", self.close_current_tab, "Ctrl+W")
+        self._add_menu_action(
+            file_menu, "menu.file.close_tab", self.close_current_tab, "Ctrl+W"
+        )
 
         view_menu = menubar.addMenu(t("menu.view"))
         view_menu.addAction(self.sidebar_dock.toggleViewAction())
         if not task.is_sandboxed():
-            self._add_menu_action(view_menu, "menu.view.toggle_terminal", self.toggle_terminal, "Ctrl+T")
+            self._add_menu_action(
+                view_menu, "menu.view.toggle_terminal", self.toggle_terminal, "Ctrl+T"
+            )
 
         task_menu = menubar.addMenu(t("menu.task"))
         if not task.is_sandboxed():
             self._add_menu_action(task_menu, "menu.task.run", self.Drun, "F5")
             self._add_menu_action(task_menu, "menu.task.build", task.compile, "Ctrl+F5")
         self._add_menu_action(task_menu, "menu.task.issues", self.issues, "Ctrl+I")
+        self._add_menu_action(
+            task_menu, "menu.task.reformat", self.reformat_code, "Ctrl+Shift+R"
+        )
+        self._add_menu_action(
+            task_menu, "menu.task.symbol", self.rename_symbol, "Ctrl+Shift+F"
+        )
 
         tools_menu = menubar.addMenu(t("menu.tools"))
         if not task.is_sandboxed():
@@ -425,17 +517,26 @@ class AntimatterApp(QMainWindow):
             self._add_menu_action(tools_menu, "menu.tools.updates", util.update)
             tools_menu.addSeparator()
         if self.settings.get("discord_rpc", True):
-            self._add_menu_action(tools_menu, "menu.tools.rpc_reset", discord.init_discord)
+            self._add_menu_action(
+                tools_menu, "menu.tools.rpc_reset", discord.init_discord
+            )
             self._add_menu_action(tools_menu, "menu.tools.rpc_custom", discord.custom)
             tools_menu.addSeparator()
-        self._add_menu_action(tools_menu, "menu.tools.preferences", self.open_preferences, "Ctrl+,")
+        self._add_menu_action(
+            tools_menu, "menu.tools.preferences", self.open_preferences, "Ctrl+,"
+        )
         tools_menu.addSeparator()
         self._add_menu_action(tools_menu, "menu.tools.docs", util.docs, "F1")
         self._add_menu_action(tools_menu, "menu.tools.about", util.about, "F2")
 
         if not task.is_sandboxed():
             git_menu = menubar.addMenu(t("menu.git"))
-            self._add_menu_action(git_menu, "menu.git.dashboard", lambda: git.open_git_manager(self), "Ctrl+G")
+            self._add_menu_action(
+                git_menu,
+                "menu.git.dashboard",
+                lambda: git.open_git_manager(self),
+                "Ctrl+G",
+            )
 
         for menu_action in menubar.actions():
             menu = menu_action.menu()
@@ -493,13 +594,15 @@ class AntimatterApp(QMainWindow):
         close_btn.setFixedSize(20, 20)
         close_btn.setStyleSheet(theme.close)
         close_btn.clicked.connect(lambda: self.close_tab_by_widget(editor))
-        self.tabs.tabBar().setTabButton(index, self.tabs.tabBar().ButtonPosition.RightSide, close_btn)
+        self.tabs.tabBar().setTabButton(
+            index, self.tabs.tabBar().ButtonPosition.RightSide, close_btn
+        )
 
         self.tabs_data[editor] = {
             "editor": editor,
             "path": file_path,
             "title": title,
-            "modified": False
+            "modified": False,
         }
 
         if content:
@@ -538,8 +641,11 @@ class AntimatterApp(QMainWindow):
             editor.apply_settings(self.settings)
             if not self.settings["lsp_enabled"]:
                 editor.stop_lsp()
-            elif not old["lsp_enabled"] and editor._current_file_path \
-                    and editor._current_file_path.lower().endswith(".py"):
+            elif (
+                not old["lsp_enabled"]
+                and editor._current_file_path
+                and editor._current_file_path.lower().endswith(".py")
+            ):
                 editor.start_lsp(editor._current_file_path)
 
         if old["discord_rpc"] != self.settings["discord_rpc"]:
@@ -630,7 +736,10 @@ class AntimatterApp(QMainWindow):
 
     def open_file(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, t("dialog.open_file"), "", "Python (*.py);;Markdown (*.md);;Text (*.txt);;All files (*.*)"
+            self,
+            t("dialog.open_file"),
+            "",
+            "Python (*.py);;Markdown (*.md);;Text (*.txt);;All files (*.*)",
         )
         if not path:
             return
@@ -647,7 +756,9 @@ class AntimatterApp(QMainWindow):
             return False
 
         filters = "Python (*.py);;Markdown (*.md);;Text (*.txt);;All files (*.*)"
-        path2, selected_filter = QFileDialog.getSaveFileName(self, t("dialog.save_file"), "", filters)
+        path2, selected_filter = QFileDialog.getSaveFileName(
+            self, t("dialog.save_file"), "", filters
+        )
         if not path2:
             return False
 
@@ -675,7 +786,9 @@ class AntimatterApp(QMainWindow):
             discord.update_rpc(filename, is_file_path=False, project=self.project_name)
             return True
         except Exception as e:
-            QMessageBox.critical(self, t("dialog.save_error.title"), t("dialog.save_error.body", err=e))
+            QMessageBox.critical(
+                self, t("dialog.save_error.title"), t("dialog.save_error.body", err=e)
+            )
             return False
 
     def save_file(self):
@@ -692,7 +805,9 @@ class AntimatterApp(QMainWindow):
             self.mark_tab_saved(editor)
             discord.update_rpc(Path(path).name)
         except Exception as e:
-            QMessageBox.critical(self, t("dialog.save_error.title"), t("dialog.save_error.body", err=e))
+            QMessageBox.critical(
+                self, t("dialog.save_error.title"), t("dialog.save_error.body", err=e)
+            )
             return False
         return True
 
@@ -719,7 +834,11 @@ class AntimatterApp(QMainWindow):
             self, t("dialog.run_file"), "", "Python (*.py);;All files (*.*)"
         )
         if path3:
-            cmd = f'python "{path3}"\n' if platform.system() == "Windows" else f'python3 "{path3}"\n'
+            cmd = (
+                f'python "{path3}"\n'
+                if platform.system() == "Windows"
+                else f'python3 "{path3}"\n'
+            )
             if hasattr(self.terminal_widget, "write"):
                 self.terminal_widget.write(cmd.encode("utf-8"))
             self.terminal_widget.set_focus()
@@ -741,6 +860,176 @@ class AntimatterApp(QMainWindow):
         ed = self.get_current_editor()
         dlg = IssuesDialog(ed, self)
         dlg.exec()
+
+    def rename_symbol(self):
+        ed = self.get_current_editor()
+        if ed:
+            ed.rename_symbol()
+
+    def apply_edits_to_file(self, file_path, edits):
+        for widget, data in self.tabs_data.items():
+            p = data.get("path")
+            if p and os.path.abspath(p) == file_path:
+                data["editor"]._apply_text_edits(edits)
+                return
+
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                lines = f.read().splitlines(keepends=True)
+
+            ordered = sorted(
+                edits,
+                key=lambda e: (
+                    e["range"]["start"]["line"],
+                    e["range"]["start"]["character"],
+                ),
+                reverse=True,
+            )
+            for ed in ordered:
+                s = ed["range"]["start"]
+                e = ed["range"]["end"]
+                new_text = ed.get("newText", "")
+                if s["line"] == e["line"]:
+                    line_str = lines[s["line"]]
+                    lines[s["line"]] = (
+                        line_str[: s["character"]]
+                        + new_text
+                        + line_str[e["character"] :]
+                    )
+                else:
+                    first = lines[s["line"]][: s["character"]]
+                    last = lines[e["line"]][e["character"] :]
+                    lines[s["line"] : e["line"] + 1] = [first + new_text + last]
+
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.writelines(lines)
+        except Exception as e:
+            QMessageBox.critical(self, t("common.error"), str(e))
+
+    def _run_ruff_format(self, target_path):
+        return subprocess.run(
+            [sys.executable, "-m", "ruff", "format", target_path],
+            capture_output=True,
+            text=True,
+        )
+
+    def _reload_open_tabs_from_disk(self, target_path=None):
+        norm_target = os.path.abspath(target_path) if target_path else None
+        for widget, data in self.tabs_data.items():
+            path = data.get("path")
+            if not path or not os.path.exists(path):
+                continue
+            norm_path = os.path.abspath(path)
+            if norm_target:
+                if os.path.isfile(norm_target) and norm_path != norm_target:
+                    continue
+                if os.path.isdir(norm_target) and not norm_path.startswith(
+                    norm_target + os.sep
+                ):
+                    continue
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    new_text = f.read()
+                ed = data["editor"]
+                if ed.get() != new_text:
+                    cur = ed.text.textCursor()
+                    pos = cur.position()
+                    ed.text.setPlainText(new_text)
+                    cur.setPosition(min(pos, len(new_text)))
+                    ed.text.setTextCursor(cur)
+                    self.mark_tab_saved(ed)
+            except Exception:
+                pass
+
+    def reformat_code(self):
+        ed = self.get_current_editor()
+        path = self.get_current_path()
+
+        if ed and path and path.lower().endswith(".py"):
+            if self.project_root and os.path.isdir(self.project_root):
+                box = QMessageBox(self)
+                box.setWindowTitle(t("task.reformat.title"))
+                box.setText(t("task.reformat.scope_prompt"))
+                btn_file = box.addButton(
+                    t("task.reformat.current_file"), QMessageBox.ButtonRole.AcceptRole
+                )
+                btn_dir = box.addButton(
+                    t("task.reformat.entire_dir"), QMessageBox.ButtonRole.ActionRole
+                )
+                box.addButton(QMessageBox.StandardButton.Cancel)
+                box.exec()
+                clicked = box.clickedButton()
+                if clicked == btn_file:
+                    self._reformat_single_file(path)
+                elif clicked == btn_dir:
+                    self._reformat_directory(self.project_root)
+            else:
+                self._reformat_single_file(path)
+            return
+
+        target_dir = self.project_root
+        if not target_dir or not os.path.isdir(target_dir):
+            target_dir = QFileDialog.getExistingDirectory(
+                self, t("dialog.open_folder"), QDir.homePath()
+            )
+        if target_dir:
+            self._reformat_directory(target_dir)
+
+    def _reformat_single_file(self, path):
+        if not self.save_file():
+            return
+        self._reformat_path_on_disk(path)
+
+    def _reformat_path_on_disk(self, path):
+        norm = os.path.abspath(path)
+        for widget, data in list(self.tabs_data.items()):
+            p = data.get("path")
+            if p and os.path.abspath(p) == norm and data["modified"]:
+                try:
+                    with open(p, "w", encoding="utf-8") as f:
+                        f.write(data["editor"].get())
+                    self.mark_tab_saved(data["editor"])
+                except Exception as e:
+                    QMessageBox.critical(self, t("common.error"), str(e))
+                    return
+
+        res = self._run_ruff_format(path)
+        if res.returncode != 0:
+            QMessageBox.critical(
+                self, t("task.reformat.title"), res.stderr or res.stdout
+            )
+            return
+        self._reload_open_tabs_from_disk(path)
+
+    def _reformat_directory(self, folder):
+        norm_folder = os.path.abspath(folder)
+        for widget, data in list(self.tabs_data.items()):
+            p = data.get("path")
+            if (
+                p
+                and data["modified"]
+                and os.path.abspath(p).startswith(norm_folder + os.sep)
+            ):
+                try:
+                    with open(p, "w", encoding="utf-8") as f:
+                        f.write(data["editor"].get())
+                    self.mark_tab_saved(data["editor"])
+                except Exception as e:
+                    QMessageBox.critical(self, t("common.error"), str(e))
+                    return
+
+        res = self._run_ruff_format(folder)
+        if res.returncode != 0:
+            QMessageBox.critical(
+                self, t("task.reformat.title"), res.stderr or res.stdout
+            )
+            return
+        self._reload_open_tabs_from_disk(folder)
+        QMessageBox.information(
+            self,
+            t("task.reformat.title"),
+            (res.stdout or t("task.reformat.done")).strip(),
+        )
 
 
 if __name__ == "__main__":

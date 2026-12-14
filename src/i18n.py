@@ -24,7 +24,9 @@ def _load_locale(lang: str) -> dict[str, str]:
     path = LOCALES_DIR / f"{lang}.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        return {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+        return (
+            {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+        )
     except (OSError, ValueError):
         return {}
 

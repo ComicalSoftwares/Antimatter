@@ -21,7 +21,14 @@ DEFAULTS = {
 
 LIMITS = {"font_size": (6, 72), "tab_width": (1, 8)}
 
-PATH = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppConfigLocation)) / "settings.json"
+PATH = (
+    Path(
+        QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.AppConfigLocation
+        )
+    )
+    / "settings.json"
+)
 
 
 def _coerce(key, default, value):
@@ -30,7 +37,7 @@ def _coerce(key, default, value):
     if isinstance(default, int):
         if isinstance(value, bool) or not isinstance(value, int):
             return default
-        lo, hi = LIMITS.get(key, (-10**9, 10**9))
+        lo, hi = LIMITS.get(key, (-(10**9), 10**9))
         return min(max(value, lo), hi)
     if isinstance(default, str):
         return value if isinstance(value, str) and value else default

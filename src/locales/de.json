@@ -183,5 +183,16 @@
   "pref.lsp_enabled": "Code-Vervollständigung (nur Python)",
   "pref.restart.title": "Neustart erforderlich",
   "pref.restart.body": "Einige Änderungen werden möglicherweise erst nach einem Neustart wirksam.",
-  "project_name": "Projekt"
+  "project_name": "Projekt",
+  "menu.task.reformat": "Code neu formatieren\tCtrl+Shift+R",
+  "menu.task.symbol": "Symbol umbenennen\tCtrl+Shift+F",
+  "task.reformat.title": "Code neu formatieren",
+  "task.reformat.scope_prompt": "Was möchtest du mit Ruff formatieren?",
+  "task.reformat.current_file": "Aktuelle Datei",
+  "task.reformat.entire_dir": "Gesamter Projektordner",
+  "task.reformat.done": "Formatierung abgeschlossen.",
+  "task.symbol.title": "Symbol umbenennen",
+  "task.symbol.prompt": "„{name}“ umbenennen in:",
+  "task.symbol.lsp_required": "Python-LSP muss für eine gespeicherte .py-Datei aktiv sein, um Symbole umzubenennen.",
+  "task.symbol.no_results": "Keine Umbenennungsreferenzen für dieses Symbol gefunden."
 }

@@ -22,12 +22,24 @@ else:
         PtyProcess = None
 
 PALETTE = {
-    "black": "#1e1e1e", "red": "#f38ba8", "green": "#a6e3a1", "brown": "#f9e2af",
-    "yellow": "#f9e2af", "blue": "#89b4fa", "magenta": "#cba6f7", "cyan": "#94e2d5",
+    "black": "#1e1e1e",
+    "red": "#f38ba8",
+    "green": "#a6e3a1",
+    "brown": "#f9e2af",
+    "yellow": "#f9e2af",
+    "blue": "#89b4fa",
+    "magenta": "#cba6f7",
+    "cyan": "#94e2d5",
     "white": "#bac2de",
-    "brightblack": "#585b70", "brightred": "#f38ba8", "brightgreen": "#a6e3a1",
-    "brightbrown": "#f9e2af", "brightyellow": "#f9e2af", "brightblue": "#89b4fa",
-    "brightmagenta": "#cba6f7", "brightcyan": "#94e2d5", "brightwhite": "#ffffff",
+    "brightblack": "#585b70",
+    "brightred": "#f38ba8",
+    "brightgreen": "#a6e3a1",
+    "brightbrown": "#f9e2af",
+    "brightyellow": "#f9e2af",
+    "brightblue": "#89b4fa",
+    "brightmagenta": "#cba6f7",
+    "brightcyan": "#94e2d5",
+    "brightwhite": "#ffffff",
 }
 DEFAULT_FG = "#d4d4d4"
 DEFAULT_BG = "#1e1e1e"
@@ -36,7 +48,11 @@ DEFAULT_BG = "#1e1e1e"
 def resolve_color(value, default):
     if not value or value == "default":
         return default
-    if isinstance(value, str) and len(value) == 6 and all(c in "0123456789abcdefABCDEF" for c in value):
+    if (
+        isinstance(value, str)
+        and len(value) == 6
+        and all(c in "0123456789abcdefABCDEF" for c in value)
+    ):
         return "#" + value
     return PALETTE.get(value, default)
 
@@ -44,6 +60,7 @@ def resolve_color(value, default):
 class TerminalScreen(pyte.HistoryScreen):
     def __init__(self, columns, lines, history=5000):
         super().__init__(columns, lines, history=history, ratio=0.3)
+
 
 class UnixPtyBackend(QObject):
     data_received = pyqtSignal(str)
@@ -190,6 +207,7 @@ class WindowsPtyBackend(QObject):
 def make_backend(shell_cmd=None):
     return WindowsPtyBackend(shell_cmd) if IS_WINDOWS else UnixPtyBackend(shell_cmd)
 
+
 class TerminalWidget(QWidget):
     def __init__(self, parent=None, shell_cmd=None):
         super().__init__(parent)
@@ -252,7 +270,7 @@ class TerminalWidget(QWidget):
 
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    
+
         path = QPainterPath()
         path.addRoundedRect(QRectF(self.rect()), 10, 10)
         painter.setClipPath(path)
@@ -260,13 +278,20 @@ class TerminalWidget(QWidget):
         painter.fillRect(self.rect(), QColor(DEFAULT_BG))
         painter.setFont(self.font)
 
-        lines = self._history_lines() if self._scroll_offset else \
-            [self.screen.buffer[y] for y in range(self.screen.lines)]
+        lines = (
+            self._history_lines()
+            if self._scroll_offset
+            else [self.screen.buffer[y] for y in range(self.screen.lines)]
+        )
 
         for row, line in enumerate(lines):
             y_top = row * self.char_h
             for col in range(self.cols):
-                char = line.get(col) if hasattr(line, "get") else (line[col] if col in line else None)
+                char = (
+                    line.get(col)
+                    if hasattr(line, "get")
+                    else (line[col] if col in line else None)
+                )
                 text = char.data if char else " "
                 fg = resolve_color(char.fg if char else "default", DEFAULT_FG)
                 bg = resolve_color(char.bg if char else "default", DEFAULT_BG)
@@ -276,21 +301,28 @@ class TerminalWidget(QWidget):
                 if bg != DEFAULT_BG:
                     painter.fillRect(x, y_top, self.char_w, self.char_h, QColor(bg))
                 if self._in_selection(row, col):
-                    painter.fillRect(x, y_top, self.char_w, self.char_h, QColor("#3a3a5a"))
+                    painter.fillRect(
+                        x, y_top, self.char_w, self.char_h, QColor("#3a3a5a")
+                    )
                 if text and text != " ":
                     painter.setPen(QPen(QColor(fg)))
                     painter.drawText(x, y_top + self.char_h - 3, text)
 
         if not self._scroll_offset and not self.screen.cursor.hidden:
             cx, cy = self.screen.cursor.x, self.screen.cursor.y
-            painter.fillRect(cx * self.char_w, cy * self.char_h, self.char_w, self.char_h,
-                              QColor(255, 255, 255, 90))
+            painter.fillRect(
+                cx * self.char_w,
+                cy * self.char_h,
+                self.char_w,
+                self.char_h,
+                QColor(255, 255, 255, 90),
+            )
         painter.end()
 
     def _history_lines(self):
         hist = list(self.screen.history.top)
         start = max(0, len(hist) - self._scroll_offset * self.rows)
-        page = hist[start:start + self.rows]
+        page = hist[start : start + self.rows]
         while len(page) < self.rows:
             page.append({})
         return page
@@ -325,11 +357,14 @@ class TerminalWidget(QWidget):
             self.update()
         elif self._selecting:
             self._selecting = False
-        
+
     def wheelEvent(self, event):
         delta = event.angleDelta().y()
         if delta > 0:
-            self._scroll_offset = min(self._scroll_offset + 1, max(0, len(self.screen.history.top) // self.rows))
+            self._scroll_offset = min(
+                self._scroll_offset + 1,
+                max(0, len(self.screen.history.top) // self.rows),
+            )
         else:
             self._scroll_offset = max(0, self._scroll_offset - 1)
         self.update()
@@ -343,10 +378,13 @@ class TerminalWidget(QWidget):
             line = self.screen.buffer.get(row, {})
             start_col = a[1] if row == a[0] else 0
             end_col = b[1] if row == b[0] else self.cols - 1
-            text = "".join((line[c].data if c in line else " ") for c in range(start_col, end_col + 1))
+            text = "".join(
+                (line[c].data if c in line else " ")
+                for c in range(start_col, end_col + 1)
+            )
             out.append(text.rstrip())
         return "\n".join(out)
-        
+
     def select_all(self):
         total_rows = self.rows + len(self.screen.history.top)
         self._sel_start = (0, 0)
@@ -354,20 +392,30 @@ class TerminalWidget(QWidget):
         self.update()
 
     KEY_SEQUENCES = {
-        Qt.Key.Key_Up: "\x1b[A", Qt.Key.Key_Down: "\x1b[B",
-        Qt.Key.Key_Right: "\x1b[C", Qt.Key.Key_Left: "\x1b[D",
-        Qt.Key.Key_Home: "\x1b[H", Qt.Key.Key_End: "\x1b[F",
-        Qt.Key.Key_PageUp: "\x1b[5~", Qt.Key.Key_PageDown: "\x1b[6~",
-        Qt.Key.Key_Delete: "\x1b[3~", Qt.Key.Key_Insert: "\x1b[2~",
-        Qt.Key.Key_F1: "\x1bOP", Qt.Key.Key_F2: "\x1bOQ",
-        Qt.Key.Key_F3: "\x1bOR", Qt.Key.Key_F4: "\x1bOS",
+        Qt.Key.Key_Up: "\x1b[A",
+        Qt.Key.Key_Down: "\x1b[B",
+        Qt.Key.Key_Right: "\x1b[C",
+        Qt.Key.Key_Left: "\x1b[D",
+        Qt.Key.Key_Home: "\x1b[H",
+        Qt.Key.Key_End: "\x1b[F",
+        Qt.Key.Key_PageUp: "\x1b[5~",
+        Qt.Key.Key_PageDown: "\x1b[6~",
+        Qt.Key.Key_Delete: "\x1b[3~",
+        Qt.Key.Key_Insert: "\x1b[2~",
+        Qt.Key.Key_F1: "\x1bOP",
+        Qt.Key.Key_F2: "\x1bOQ",
+        Qt.Key.Key_F3: "\x1bOR",
+        Qt.Key.Key_F4: "\x1bOS",
     }
 
     def keyPressEvent(self, event):
         key = event.key()
         mods = event.modifiers()
 
-        if mods & Qt.KeyboardModifier.ControlModifier and mods & Qt.KeyboardModifier.ShiftModifier:
+        if (
+            mods & Qt.KeyboardModifier.ControlModifier
+            and mods & Qt.KeyboardModifier.ShiftModifier
+        ):
             if key == Qt.Key.Key_C:
                 QGuiApplication.clipboard().setText(self.selected_text())
                 return
@@ -382,20 +430,25 @@ class TerminalWidget(QWidget):
             self.backend.write("\x03")
             return
         if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            self.backend.write("\r"); return
+            self.backend.write("\r")
+            return
         if key == Qt.Key.Key_Backspace:
-            self.backend.write("\x7f"); return
+            self.backend.write("\x7f")
+            return
         if key == Qt.Key.Key_Tab:
-            self.backend.write("\t"); return
+            self.backend.write("\t")
+            return
         if key in self.KEY_SEQUENCES:
-            self.backend.write(self.KEY_SEQUENCES[key]); return
+            self.backend.write(self.KEY_SEQUENCES[key])
+            return
 
         if mods & Qt.KeyboardModifier.ControlModifier:
             text = event.text()
             if text:
                 code = ord(text.upper()) - 64
                 if 0 <= code < 32:
-                    self.backend.write(chr(code)); return
+                    self.backend.write(chr(code))
+                    return
 
         text = event.text()
         if text:
@@ -405,9 +458,13 @@ class TerminalWidget(QWidget):
         menu = QMenu(self)
         menu.setStyleSheet(theme.context_menu)
         copy_act = menu.addAction("Copy\tCtrl+Shift+C")
-        copy_act.triggered.connect(lambda: QGuiApplication.clipboard().setText(self.selected_text()))
+        copy_act.triggered.connect(
+            lambda: QGuiApplication.clipboard().setText(self.selected_text())
+        )
         paste_act = menu.addAction("Paste\tCtrl+Shift+V")
-        paste_act.triggered.connect(lambda: self.backend.write(QGuiApplication.clipboard().text()))
+        paste_act.triggered.connect(
+            lambda: self.backend.write(QGuiApplication.clipboard().text())
+        )
         menu.addSeparator()
         select_act = menu.addAction("Select All\tCtrl+Shift+A")
         select_act.triggered.connect(self.select_all)

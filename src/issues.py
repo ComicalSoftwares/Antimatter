@@ -3,8 +3,14 @@ import os
 import re
 import sys
 from PyQt6.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QTableWidget, QTableWidgetItem,
-    QPushButton, QLabel, QHeaderView
+    QDialog,
+    QVBoxLayout,
+    QHBoxLayout,
+    QTableWidget,
+    QTableWidgetItem,
+    QPushButton,
+    QLabel,
+    QHeaderView,
 )
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
@@ -26,7 +32,9 @@ class IssuesDialog(QDialog):
         layout.setContentsMargins(12, 12, 12, 12)
         layout.setSpacing(8)
 
-        file_name = os.path.basename(self.file_path) if self.file_path else t("issues.no_file")
+        file_name = (
+            os.path.basename(self.file_path) if self.file_path else t("issues.no_file")
+        )
         header_label = QLabel(t("issues.header", file=file_name))
         header_label.setStyleSheet("font-size: 13px; color: #89b4fa;")
         layout.addWidget(header_label)
@@ -34,10 +42,18 @@ class IssuesDialog(QDialog):
         self.table = QTableWidget()
         self.table.setColumnCount(3)
         self.table.verticalHeader().setVisible(False)
-        self.table.setHorizontalHeaderLabels([t("issues.col.pos"), t("issues.col.type"), t("issues.col.desc")])
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        self.table.setHorizontalHeaderLabels(
+            [t("issues.col.pos"), t("issues.col.type"), t("issues.col.desc")]
+        )
+        self.table.horizontalHeader().setSectionResizeMode(
+            0, QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.table.horizontalHeader().setSectionResizeMode(
+            1, QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.table.horizontalHeader().setSectionResizeMode(
+            2, QHeaderView.ResizeMode.Stretch
+        )
         self.table.setStyleSheet(theme.issues)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -46,14 +62,18 @@ class IssuesDialog(QDialog):
 
         btn_layout = QHBoxLayout()
         self.refresh_btn = QPushButton(t("issues.rescan"))
-        self.refresh_btn.setStyleSheet("background-color: #313244; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 14px;")
+        self.refresh_btn.setStyleSheet(
+            "background-color: #313244; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 14px;"
+        )
         self.refresh_btn.clicked.connect(self.run_scan)
 
         hint_lbl = QLabel(t("issues.hint"))
         hint_lbl.setStyleSheet("color: #6c7086; font-size: 11px;")
 
         self.close_btn = QPushButton(t("common.close"))
-        self.close_btn.setStyleSheet("background-color: #1f1f1f; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 4px;")
+        self.close_btn.setStyleSheet(
+            "background-color: #1f1f1f; color: #cdd6f4; border: none; padding: 6px 14px; border-radius: 4px;"
+        )
         self.close_btn.clicked.connect(self.accept)
 
         btn_layout.addWidget(self.refresh_btn)
@@ -73,7 +93,7 @@ class IssuesDialog(QDialog):
             self.table.setItem(0, 2, item)
             return
 
-        if not self.file_path.lower().endswith('.py'):
+        if not self.file_path.lower().endswith(".py"):
             self.table.insertRow(0)
             item = QTableWidgetItem(t("issues.not_python"))
             item.setForeground(QColor("#f9e2af"))
@@ -81,11 +101,22 @@ class IssuesDialog(QDialog):
             return
 
         try:
-            res = subprocess.run([sys.executable, "-m", "ruff", "check", "--output-format=concise", self.file_path], capture_output=True, text=True)
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "ruff",
+                    "check",
+                    "--output-format=concise",
+                    self.file_path,
+                ],
+                capture_output=True,
+                text=True,
+            )
             lines = (res.stdout + res.stderr).splitlines()
 
             row = 0
-            pattern = re.compile(r'^(?:.*?:)?(\d+)(?::(\d+))?:\s*(.*)$')
+            pattern = re.compile(r"^(?:.*?:)?(\d+)(?::(\d+))?:\s*(.*)$")
 
             for line in lines:
                 m = pattern.search(line)
@@ -100,7 +131,11 @@ class IssuesDialog(QDialog):
                 text = re.sub(r"^\S+\s+(\[\*\]\s+)?", "", msg).replace("`", "'")
                 text = text[:1].upper() + text[1:]
 
-                kind = t("issues.kind.error") if code.startswith(("E9", "F821", "F822", "F823", "PLE")) else t("issues.kind.warning")
+                kind = (
+                    t("issues.kind.error")
+                    if code.startswith(("E9", "F821", "F822", "F823", "PLE"))
+                    else t("issues.kind.warning")
+                )
                 is_error = code.startswith(("E9", "F821", "F822", "F823", "PLE"))
                 self.table.insertRow(row)
                 pos_item = QTableWidgetItem(f"{lineno}:{col}")
@@ -108,7 +143,9 @@ class IssuesDialog(QDialog):
                 pos_item.setData(Qt.ItemDataRole.UserRole, (int(lineno), int(col)))
 
                 type_item = QTableWidgetItem(kind)
-                type_item.setForeground(QColor("#f38ba8") if is_error else QColor("#f9e2af"))
+                type_item.setForeground(
+                    QColor("#f38ba8") if is_error else QColor("#f9e2af")
+                )
 
                 msg_item = QTableWidgetItem(text)
                 msg_item.setToolTip(f"Rule {code}")
@@ -141,8 +178,12 @@ class IssuesDialog(QDialog):
 
         cursor = self.editor_view.text.textCursor()
         cursor.movePosition(cursor.MoveOperation.Start)
-        cursor.movePosition(cursor.MoveOperation.Down, cursor.MoveMode.MoveAnchor, lineno - 1)
-        cursor.movePosition(cursor.MoveOperation.Right, cursor.MoveMode.MoveAnchor, col - 1)
+        cursor.movePosition(
+            cursor.MoveOperation.Down, cursor.MoveMode.MoveAnchor, lineno - 1
+        )
+        cursor.movePosition(
+            cursor.MoveOperation.Right, cursor.MoveMode.MoveAnchor, col - 1
+        )
         self.editor_view.text.setTextCursor(cursor)
         self.editor_view.text.setFocus()
         self.accept()

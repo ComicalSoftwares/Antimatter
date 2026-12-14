@@ -183,5 +183,16 @@
   "pref.lsp_enabled": "কোড কমপ্লিশন (শুধু Python)",
   "pref.restart.title": "পুনরায় চালু করা প্রয়োজন",
   "pref.restart.body": "কিছু পরিবর্তন কার্যকর হতে অ্যাপটি পুনরায় চালু করতে হবে।",
-  "project_name": "প্রজেক্ট"
+  "project_name": "প্রজেক্ট",
+  "menu.task.reformat": "কোড পুনরায় ফরম্যাট করুন\tCtrl+Shift+R",
+  "menu.task.symbol": "সিম্বলের নাম পরিবর্তন করুন\tCtrl+Shift+F",
+  "task.reformat.title": "কোড পুনরায় ফরম্যাট করুন",
+  "task.reformat.scope_prompt": "Ruff দিয়ে কী ফরম্যাট করতে চান?",
+  "task.reformat.current_file": "বর্তমান ফাইল",
+  "task.reformat.entire_dir": "সম্পূর্ণ প্রজেক্ট ফোল্ডার",
+  "task.reformat.done": "ফরম্যাটিং সম্পন্ন হয়েছে।",
+  "task.symbol.title": "সিম্বলের নাম পরিবর্তন করুন",
+  "task.symbol.prompt": "'{name}'-এর নতুন নাম দিন:",
+  "task.symbol.lsp_required": "সিম্বলের নাম পরিবর্তন করতে একটি সংরক্ষিত .py ফাইলে Python LSP চালু থাকতে হবে।",
+  "task.symbol.no_results": "এই সিম্বলের জন্য কোনো নাম পরিবর্তনের তথ্য পাওয়া যায়নি।"
 }
