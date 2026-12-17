@@ -57,7 +57,7 @@ Antimatter heavily relies on these dependencies from first and third-party libra
 - **Discord RPC**: Uses `pypresence` to handle this, it is the standard way of doing so.
 - **Linting**: We use `Ruff` for fast Python diagnostics and to keep memory footprint low since this library is written in `Rust` which is **perfect** for Antimatter.
 - **Terminal**: We use `pyte` and `pywinpty` to emulate a live terminal interface.
-- **Language**: Full project is written in `Python` (with an `HTML` project site too).
+- **Language**: Full project is written in `Python` (with an `HTML` project site too). The Windows installer is made in `Inno Setup`.
 
 ## Prerequisites
 - **OS**: Linux or Windows (building from source is possible elsewhere, though support is limited, especially on macOS).
@@ -77,7 +77,7 @@ Antimatter heavily relies on these dependencies from first and third-party libra
 
 > [!Important]
 > We are not trying to rush the completion of the roadmap.
-> PRs that add/complete all features on the roadmap will be closed directly.
+> PRs that add/complete all features on the roadmap will be closed directly. Please, if your contribution adds one of the uncompleted features in the roadmap, then make sure it does not add everything at once (max. 2).. this would make maintenance incredibly hard for us and future contributors.
 
 ### Core Editor & Workflow
 - [x] Code syntax highlighting
@@ -90,12 +90,13 @@ Antimatter heavily relies on these dependencies from first and third-party libra
 - [x] LSP and completions *(BETA)*
 - [ ] Go to definition
 - [ ] Find references
-- [ ] Symbol/method renaming
+- [X] Symbol/method renaming
+- [X] Format file (Clean up the script)
 - [ ] Multi-cursor editing
 
 ### Debugging/Testing, Files/Project management & Terminal
 - [x] File manager
-- [x] Live terminal *(Beta)*
+- [x] Live terminal
 - [x] Running scripts
 - [x] Issues finder
 

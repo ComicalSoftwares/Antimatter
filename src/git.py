@@ -4,7 +4,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from PyQt6.QtCore import QDir, QPointF, QSettings, Qt
+from PyQt6.QtCore import QDir, QPointF, QSettings, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import (
     QComboBox,
@@ -32,6 +32,21 @@ from i18n import t
 BASE_DIR = Path(__file__).resolve().parent
 ICON_PATH = str(BASE_DIR / "AppIcon.png")
 DEFAULT_BRANCH_LABEL = "Default (main/master)"
+
+
+class _GitWorker(QThread):
+    completed = pyqtSignal(object, object)
+
+    def __init__(self, fn, parent=None):
+        super().__init__(parent)
+        self._fn = fn
+
+    def run(self):
+        try:
+            result = self._fn()
+            self.completed.emit(result, None)
+        except Exception as exc:
+            self.completed.emit(None, exc)
 
 
 class PillBranchComboBox(QComboBox):
@@ -86,6 +101,7 @@ class GitManagerDialog(QDialog):
         self.settings = QSettings("ComicalSoftwares", "Antimatter")
         self._syncing_branches = False
         self._current_branch = DEFAULT_BRANCH_LABEL
+        self._workers = []
 
         self.setWindowTitle(t("git.title", name=os.path.basename(self.project_dir)))
         self.resize(800, 550)
@@ -120,6 +136,46 @@ class GitManagerDialog(QDialog):
         self.refresh_branches()
         self.refresh_status()
 
+    def closeEvent(self, event):
+        for w in list(self._workers):
+            if w.isRunning():
+                w.quit()
+                w.wait(1000)
+        super().closeEvent(event)
+
+    def _run_async(self, fn, on_done=None, on_error=None):
+        worker = _GitWorker(fn, self)
+        self._workers.append(worker)
+
+        def _handle(result, err):
+            if worker in self._workers:
+                self._workers.remove(worker)
+            worker.deleteLater()
+            if err is not None:
+                if on_error:
+                    on_error(err)
+                else:
+                    msg = (
+                        getattr(err, "stderr", None)
+                        or getattr(err, "stdout", None)
+                        or str(err)
+                    )
+                    QMessageBox.critical(self, t("common.error"), msg)
+            elif on_done:
+                on_done(result)
+
+        worker.completed.connect(_handle)
+        worker.start()
+
+    def _git_cmd(self, args):
+        return subprocess.run(
+            ["git", *args],
+            cwd=self.project_dir,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+
     def _repo_settings_key(self):
         norm = os.path.normcase(os.path.realpath(self.project_dir))
         digest = hashlib.sha256(norm.encode("utf-8")).hexdigest()[:16]
@@ -135,141 +191,134 @@ class GitManagerDialog(QDialog):
             self._current_branch = branch
             self.settings.setValue(self._repo_settings_key(), branch)
 
-    def _git_current_branch(self):
+    def _fetch_branch_state_sync(self):
+        current = None
         try:
-            res = subprocess.run(
-                ["git", "branch", "--show-current"],
-                cwd=self.project_dir,
-                text=True,
-                capture_output=True,
-                check=True,
-            )
+            res = self._git_cmd(["branch", "--show-current"])
             branch = res.stdout.strip()
             if branch:
-                return branch
+                current = branch
         except subprocess.CalledProcessError:
-            return None
+            current = None
 
-        try:
-            res = subprocess.run(
-                ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-                cwd=self.project_dir,
-                text=True,
-                capture_output=True,
-                check=True,
-            )
-            ref = res.stdout.strip()
-            if ref and ref != "HEAD":
-                return ref
-        except subprocess.CalledProcessError:
-            pass
-        return None
+        if not current:
+            try:
+                res = self._git_cmd(["rev-parse", "--abbrev-ref", "HEAD"])
+                ref = res.stdout.strip()
+                if ref and ref != "HEAD":
+                    current = ref
+            except subprocess.CalledProcessError:
+                pass
 
-    def _git_branches(self):
         branches = []
         try:
-            res = subprocess.run(
-                ["git", "branch", "--format=%(refname:short)"],
-                cwd=self.project_dir,
-                text=True,
-                capture_output=True,
-                check=True,
-            )
+            res = self._git_cmd(["branch", "--format=%(refname:short)"])
             for line in res.stdout.splitlines():
                 name = line.strip()
                 if name and name not in branches:
                     branches.append(name)
         except subprocess.CalledProcessError:
             pass
-        return branches
 
-    def _default_main_or_master(self, local_branches=None):
-        branches = (
-            local_branches if local_branches is not None else self._git_branches()
-        )
+        default_main = "main"
         for candidate in ("main", "master"):
             if candidate in branches:
-                return candidate
+                default_main = candidate
+                break
+        else:
+            try:
+                refs = self._git_cmd(["show-ref"]).stdout
+                for candidate in ("main", "master"):
+                    if (
+                        f"refs/heads/{candidate}" in refs
+                        or f"refs/remotes/origin/{candidate}" in refs
+                    ):
+                        default_main = candidate
+                        break
+            except subprocess.CalledProcessError:
+                pass
 
-        try:
-            res = subprocess.run(
-                ["git", "show-ref", "--heads"],
-                cwd=self.project_dir,
-                text=True,
-                capture_output=True,
-                check=True,
-            )
-            refs = res.stdout
-            for candidate in ("main", "master"):
-                if f"refs/heads/{candidate}" in refs:
-                    return candidate
-        except subprocess.CalledProcessError:
-            pass
+        return {
+            "current": current,
+            "branches": branches,
+            "default_main": default_main,
+        }
 
-        try:
-            res = subprocess.run(
-                ["git", "show-ref"],
-                cwd=self.project_dir,
-                text=True,
-                capture_output=True,
-                check=True,
-            )
-            refs = res.stdout
-            for candidate in ("main", "master"):
-                if f"refs/remotes/origin/{candidate}" in refs:
-                    return candidate
-        except subprocess.CalledProcessError:
-            pass
-
-        return "main"
-
-    def _resolve_branch(self, branch_or_label, local_branches=None):
+    def _resolve_branch(self, branch_or_label, state=None):
         val = (branch_or_label or "").strip()
         if not val or val == DEFAULT_BRANCH_LABEL:
-            return self._default_main_or_master(local_branches)
+            if state and state.get("default_main"):
+                return state["default_main"]
+            branches = (state or {}).get("branches") or []
+            for candidate in ("main", "master"):
+                if candidate in branches:
+                    return candidate
+            return "main"
         return val
 
     def refresh_branches(self, preferred_branch=None):
-        git_active = self._git_current_branch()
-        local_branches = self._git_branches()
         remembered = self._remembered_branch()
-
         raw_target = (
             (preferred_branch or "").strip()
             or remembered
-            or (git_active or "").strip()
             or self._current_branch
             or DEFAULT_BRANCH_LABEL
         )
 
-        items = [DEFAULT_BRANCH_LABEL]
-        for b in local_branches:
-            if b not in items:
-                items.append(b)
-        if raw_target not in items:
-            items.append(raw_target)
+        def _apply_state(state):
+            git_active = state.get("current")
+            local_branches = state.get("branches") or []
 
-        self._syncing_branches = True
-        try:
-            self.branch_combo.clear()
-            self.branch_combo.addItems(items)
-            idx = self.branch_combo.findText(raw_target)
-            if idx >= 0:
-                self.branch_combo.setCurrentIndex(idx)
-            else:
-                self.branch_combo.setCurrentText(raw_target)
-        finally:
-            self._syncing_branches = False
-
-        self._current_branch = raw_target
-        if git_active:
-            self._save_branch(
-                git_active
-                if raw_target != DEFAULT_BRANCH_LABEL
-                else DEFAULT_BRANCH_LABEL
+            chosen_raw = (
+                (preferred_branch or "").strip()
+                or remembered
+                or (git_active or "").strip()
+                or self._current_branch
+                or DEFAULT_BRANCH_LABEL
             )
-        elif preferred_branch:
-            self._save_branch(preferred_branch)
+
+            items = [DEFAULT_BRANCH_LABEL]
+            for b in local_branches:
+                if b not in items:
+                    items.append(b)
+            if chosen_raw not in items:
+                items.append(chosen_raw)
+
+            self._syncing_branches = True
+            try:
+                self.branch_combo.clear()
+                self.branch_combo.addItems(items)
+                idx = self.branch_combo.findText(chosen_raw)
+                if idx >= 0:
+                    self.branch_combo.setCurrentIndex(idx)
+                else:
+                    self.branch_combo.setCurrentText(chosen_raw)
+            finally:
+                self._syncing_branches = False
+
+            self._current_branch = chosen_raw
+            if git_active:
+                self._save_branch(
+                    git_active
+                    if chosen_raw != DEFAULT_BRANCH_LABEL
+                    else DEFAULT_BRANCH_LABEL
+                )
+            elif preferred_branch:
+                self._save_branch(preferred_branch)
+
+        self._run_async(
+            self._fetch_branch_state_sync,
+            on_done=_apply_state,
+            on_error=lambda _e: _apply_state(
+                {
+                    "current": None,
+                    "branches": []
+                    if raw_target == DEFAULT_BRANCH_LABEL
+                    else [raw_target],
+                    "default_main": "main",
+                }
+            ),
+        )
 
     def _selected_branch(self):
         raw = (
@@ -287,26 +336,32 @@ class GitManagerDialog(QDialog):
             return
 
         self._save_branch(raw)
-        target = self._resolve_branch(raw)
-        active = self._git_current_branch()
-        if active and active != target:
-            existing = self._git_branches()
-            if target in existing:
-                try:
-                    subprocess.run(
-                        ["git", "checkout", target],
-                        cwd=self.project_dir,
-                        check=True,
-                        capture_output=True,
-                        text=True,
-                    )
-                    self.refresh_status()
-                    self.refresh_log()
-                except subprocess.CalledProcessError as e:
-                    QMessageBox.critical(
-                        self, t("common.error"), e.stderr or e.stdout or str(e)
-                    )
-                    self.refresh_branches(preferred_branch=active)
+
+        def _work():
+            state = self._fetch_branch_state_sync()
+            target = self._resolve_branch(raw, state)
+            active = state.get("current")
+            existing = state.get("branches") or []
+            if active and active != target and target in existing:
+                self._git_cmd(["checkout", target])
+                return {"checked_out": True, "active": active}
+            return {"checked_out": False, "active": active}
+
+        def _done(info):
+            if info.get("checked_out"):
+                self.refresh_status()
+                self.refresh_log()
+
+        def _err(err):
+            msg = (
+                getattr(err, "stderr", None)
+                or getattr(err, "stdout", None)
+                or str(err)
+            )
+            QMessageBox.critical(self, t("common.error"), msg)
+            self.refresh_branches()
+
+        self._run_async(_work, on_done=_done, on_error=_err)
 
     def init_status_tab(self):
         widget = QWidget()
@@ -539,27 +594,22 @@ class GitManagerDialog(QDialog):
 
     def refresh_status(self):
         self.status_table.setRowCount(0)
-        try:
-            res = subprocess.run(
-                "git status --porcelain",
-                cwd=self.project_dir,
-                shell=True,
-                text=True,
-                check=True,
-                capture_output=True,
-            )
-            lines = res.stdout.strip().splitlines()
-            row = 0
-            for line in lines:
+
+        def _work():
+            res = self._git_cmd(["status", "--porcelain"])
+            parsed = []
+            for line in res.stdout.strip().splitlines():
                 if not line.strip():
                     continue
                 parts = line.strip().split(maxsplit=1)
                 if len(parts) < 2:
                     continue
+                parsed.append((parts[0], parts[1].strip('"')))
+            return parsed
 
-                status_code = parts[0]
-                filepath = parts[1].strip('"')
-
+        def _done(rows):
+            self.status_table.setRowCount(0)
+            for row, (status_code, filepath) in enumerate(rows):
                 self.status_table.insertRow(row)
                 s_item = QTableWidgetItem(status_code)
                 s_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -574,34 +624,28 @@ class GitManagerDialog(QDialog):
 
                 self.status_table.setItem(row, 0, s_item)
                 self.status_table.setItem(row, 1, QTableWidgetItem(filepath))
-                row += 1
-        except Exception as e:
+
+        def _err(e):
             print(e)
             QMessageBox.critical(self, t("common.error"), str(e))
+
+        self._run_async(_work, on_done=_done, on_error=_err)
 
     def load_selected_diff(self):
         items = self.status_table.selectedItems()
         if not items:
             return
         filepath = self.status_table.item(items[0].row(), 1).text()
-        try:
-            res = subprocess.run(
-                ["git", "diff", "--", filepath],
-                cwd=self.project_dir,
-                check=True,
-                text=True,
-                capture_output=True,
-            )
+
+        def _work():
+            res = self._git_cmd(["diff", "--", filepath])
             diff_text = (
                 res.stdout.strip()
-                or subprocess.run(
-                    ["git", "diff", "--cached", "--", filepath],
-                    cwd=self.project_dir,
-                    check=True,
-                    text=True,
-                    capture_output=True,
-                ).stdout.strip()
+                or self._git_cmd(["diff", "--cached", "--", filepath]).stdout.strip()
             )
+            return diff_text
+
+        def _done(diff_text):
             if not diff_text:
                 diff_text = t("git.no_diff")
 
@@ -617,42 +661,28 @@ class GitManagerDialog(QDialog):
                 else:
                     formatted.append(f'<font color="#cdd6f4">{safe}</font>')
             self.diff_browser.setHtml(f"<pre>{'<br>'.join(formatted)}</pre>")
-        except Exception as e:
-            self.diff_browser.setPlainText(str(e))
+
+        self._run_async(
+            _work,
+            on_done=_done,
+            on_error=lambda e: self.diff_browser.setPlainText(str(e)),
+        )
 
     def stage_selected(self):
         items = self.status_table.selectedItems()
         if not items:
             return
         filepath = self.status_table.item(items[0].row(), 1).text()
-        try:
-            subprocess.run(
-                ["git", "add", filepath],
-                cwd=self.project_dir,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            self.refresh_status()
-        except subprocess.CalledProcessError as e:
-            QMessageBox.critical(
-                self, t("common.error"), e.stderr or e.stdout or str(e)
-            )
+        self._run_async(
+            lambda: self._git_cmd(["add", filepath]),
+            on_done=lambda _r: self.refresh_status(),
+        )
 
     def stage_all(self):
-        try:
-            subprocess.run(
-                ["git", "add", "."],
-                cwd=self.project_dir,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            self.refresh_status()
-        except subprocess.CalledProcessError as e:
-            QMessageBox.critical(
-                self, t("common.error"), e.stderr or e.stdout or str(e)
-            )
+        self._run_async(
+            lambda: self._git_cmd(["add", "."]),
+            on_done=lambda _r: self.refresh_status(),
+        )
 
     def do_commit(self):
         msg = self.commit_input.text().strip()
@@ -661,34 +691,25 @@ class GitManagerDialog(QDialog):
                 self, t("git.commit_msg_req.title"), t("git.commit_msg_req.body")
             )
             return
-        try:
-            subprocess.run(
-                ["git", "commit", "-m", msg],
-                cwd=self.project_dir,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+
+        def _done(_r):
             self.commit_input.clear()
             self.refresh_status()
             self.refresh_log()
             self.refresh_branches()
             QMessageBox.information(self, t("common.success"), t("git.commit_ok"))
-        except subprocess.CalledProcessError as e:
-            QMessageBox.critical(
-                self, t("common.error"), e.stderr or e.stdout or str(e)
-            )
+
+        self._run_async(
+            lambda: self._git_cmd(["commit", "-m", msg]),
+            on_done=_done,
+        )
 
     def refresh_log(self):
-        try:
-            res = subprocess.run(
-                ["git", "log", "-n", "30", "--pretty=format:%h%x1f%s"],
-                cwd=self.project_dir,
-                text=True,
-                capture_output=True,
-                check=True,
-            )
-            lines = [line for line in res.stdout.splitlines() if line.strip()]
+        def _work():
+            res = self._git_cmd(["log", "-n", "30", "--pretty=format:%h%x1f%s"])
+            return [line for line in res.stdout.splitlines() if line.strip()]
+
+        def _done(lines):
             if not lines:
                 self.log_browser.setPlainText(t("git.no_commits"))
                 return
@@ -715,94 +736,78 @@ class GitManagerDialog(QDialog):
                     )
 
             self.log_browser.setHtml("".join(entries))
-        except subprocess.CalledProcessError:
-            self.log_browser.setPlainText(t("git.not_repo"))
-        except Exception as e:
-            self.log_browser.setPlainText(str(e))
+
+        def _err(e):
+            if isinstance(e, subprocess.CalledProcessError):
+                self.log_browser.setPlainText(t("git.not_repo"))
+            else:
+                self.log_browser.setPlainText(str(e))
+
+        self._run_async(_work, on_done=_done, on_error=_err)
 
     def set_remote_repo(self):
         url = self.remote_url_input.text().strip()
         if not url:
             return
-        try:
-            subprocess.run(
-                ["git", "init"],
-                cwd=self.project_dir,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
-            subprocess.run(
-                ["git", "remote", "add", "origin", url],
-                cwd=self.project_dir,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+
+        def _work():
+            self._git_cmd(["init"])
+            self._git_cmd(["remote", "add", "origin", url])
+
+        def _done(_r):
             self.refresh_branches()
             QMessageBox.information(self, t("common.success"), t("git.remote_added"))
-        except subprocess.CalledProcessError as e:
-            QMessageBox.critical(
-                self, t("common.error"), e.stderr or e.stdout or str(e)
-            )
+
+        self._run_async(_work, on_done=_done)
 
     def clone_git_repo(self):
         url = self.remote_url_input.text().strip()
         if not url:
             return
-        try:
-            subprocess.run(
-                ["git", "clone", url],
-                cwd=self.project_dir,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+
+        def _done(_r):
             self.refresh_branches()
             QMessageBox.information(self, t("common.success"), t("git.cloned"))
-        except subprocess.CalledProcessError as e:
-            QMessageBox.critical(
-                self, t("common.error"), e.stderr or e.stdout or str(e)
-            )
+
+        self._run_async(
+            lambda: self._git_cmd(["clone", url]),
+            on_done=_done,
+        )
 
     def do_pull(self):
-        branch = self._selected_branch()
-        self._save_branch(self.branch_combo.currentText().strip() or branch)
-        try:
-            subprocess.run(
-                ["git", "pull", "origin", branch],
-                cwd=self.project_dir,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+        raw = self.branch_combo.currentText().strip() or self._current_branch or DEFAULT_BRANCH_LABEL
+        self._save_branch(raw)
+
+        def _work():
+            state = self._fetch_branch_state_sync()
+            branch = self._resolve_branch(raw, state)
+            self._git_cmd(["pull", "origin", branch])
+            return branch
+
+        def _done(_branch):
             QMessageBox.information(self, t("common.success"), t("git.pulled"))
             self.refresh_log()
             self.refresh_branches()
-        except subprocess.CalledProcessError as e:
-            QMessageBox.critical(
-                self, t("common.error"), e.stderr or e.stdout or str(e)
-            )
+
+        self._run_async(_work, on_done=_done)
 
     def do_push(self):
-        branch = self._selected_branch()
-        self._save_branch(self.branch_combo.currentText().strip() or branch)
-        try:
-            subprocess.run(
-                ["git", "push", "origin", branch],
-                cwd=self.project_dir,
-                check=True,
-                capture_output=True,
-                text=True,
-            )
+        raw = self.branch_combo.currentText().strip() or self._current_branch or DEFAULT_BRANCH_LABEL
+        self._save_branch(raw)
+
+        def _work():
+            state = self._fetch_branch_state_sync()
+            branch = self._resolve_branch(raw, state)
+            self._git_cmd(["push", "origin", branch])
+            return branch
+
+        def _done(branch):
             self.refresh_branches()
             QMessageBox.information(
                 self, t("common.success"), t("git.pushed", branch=branch)
             )
-        except subprocess.CalledProcessError as e:
-            QMessageBox.critical(
-                self, t("common.error"), e.stderr or e.stdout or str(e)
-            )
+
+        self._run_async(_work, on_done=_done)
 
 
 def open_git_manager(parent_window=None):

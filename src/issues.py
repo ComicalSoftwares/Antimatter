@@ -1,21 +1,69 @@
-import subprocess
 import os
 import re
+import subprocess
 import sys
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QDialog,
-    QVBoxLayout,
     QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QPushButton,
     QTableWidget,
     QTableWidgetItem,
-    QPushButton,
-    QLabel,
-    QHeaderView,
+    QVBoxLayout,
 )
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor
 from i18n import t
 import theme
+
+
+class _RuffScanWorker(QThread):
+    finished_scan = pyqtSignal(int, list, object)
+
+    def __init__(self, scan_id, file_path, parent=None):
+        super().__init__(parent)
+        self.scan_id = scan_id
+        self.file_path = file_path
+
+    def run(self):
+        try:
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "ruff",
+                    "check",
+                    "--output-format=concise",
+                    self.file_path,
+                ],
+                capture_output=True,
+                text=True,
+            )
+            lines = (res.stdout + res.stderr).splitlines()
+            pattern = re.compile(r"^(?:.*?:)?(\d+)(?::(\d+))?:\s*(.*)$")
+            parsed = []
+
+            for line in lines:
+                m = pattern.search(line)
+                if not m:
+                    continue
+
+                lineno = m.group(1)
+                col = m.group(2) or "1"
+                msg = m.group(3)
+                code = msg.split()[0]
+
+                text = re.sub(r"^\S+\s+(\[\*\]\s+)?", "", msg).replace("`", "'")
+                text = text[:1].upper() + text[1:]
+
+                is_error = code.startswith(("E9", "F821", "F822", "F823", "PLE"))
+                kind = t("issues.kind.error") if is_error else t("issues.kind.warning")
+                parsed.append((int(lineno), int(col), kind, is_error, text, code))
+
+            self.finished_scan.emit(self.scan_id, parsed, None)
+        except Exception as exc:
+            self.finished_scan.emit(self.scan_id, [], exc)
 
 
 class IssuesDialog(QDialog):
@@ -23,6 +71,8 @@ class IssuesDialog(QDialog):
         super().__init__(parent)
         self.editor_view = editor_view
         self.file_path = editor_view._current_file_path if editor_view else None
+        self._scan_id = 0
+        self._active_worker = None
 
         self.setWindowTitle(t("issues.title"))
         self.resize(750, 450)
@@ -84,8 +134,18 @@ class IssuesDialog(QDialog):
 
         self.run_scan()
 
+    def closeEvent(self, event):
+        self._scan_id += 1
+        if self._active_worker and self._active_worker.isRunning():
+            self._active_worker.quit()
+            self._active_worker.wait(500)
+        super().closeEvent(event)
+
     def run_scan(self):
         self.table.setRowCount(0)
+        self._scan_id += 1
+        current_scan = self._scan_id
+
         if not self.file_path or not os.path.exists(self.file_path):
             self.table.insertRow(0)
             item = QTableWidgetItem(t("issues.open_first"))
@@ -100,47 +160,31 @@ class IssuesDialog(QDialog):
             self.table.setItem(0, 2, item)
             return
 
-        try:
-            res = subprocess.run(
-                [
-                    sys.executable,
-                    "-m",
-                    "ruff",
-                    "check",
-                    "--output-format=concise",
-                    self.file_path,
-                ],
-                capture_output=True,
-                text=True,
-            )
-            lines = (res.stdout + res.stderr).splitlines()
+        self.refresh_btn.setEnabled(False)
+        worker = _RuffScanWorker(current_scan, self.file_path, self)
+        self._active_worker = worker
 
-            row = 0
-            pattern = re.compile(r"^(?:.*?:)?(\d+)(?::(\d+))?:\s*(.*)$")
+        def _on_finished(scan_id, parsed, err):
+            if worker is self._active_worker:
+                self._active_worker = None
+            worker.deleteLater()
+            if scan_id != self._scan_id:
+                return
+            self.refresh_btn.setEnabled(True)
+            self.table.setRowCount(0)
 
-            for line in lines:
-                m = pattern.search(line)
-                if not m:
-                    continue
+            if err is not None:
+                self.table.insertRow(0)
+                item = QTableWidgetItem(t("issues.scan_error", err=err))
+                item.setForeground(QColor("#f38ba8"))
+                self.table.setItem(0, 2, item)
+                return
 
-                lineno = m.group(1)
-                col = m.group(2) or "1"
-                msg = m.group(3)
-                code = msg.split()[0]
-
-                text = re.sub(r"^\S+\s+(\[\*\]\s+)?", "", msg).replace("`", "'")
-                text = text[:1].upper() + text[1:]
-
-                kind = (
-                    t("issues.kind.error")
-                    if code.startswith(("E9", "F821", "F822", "F823", "PLE"))
-                    else t("issues.kind.warning")
-                )
-                is_error = code.startswith(("E9", "F821", "F822", "F823", "PLE"))
+            for row, (lineno, col, kind, is_error, text, code) in enumerate(parsed):
                 self.table.insertRow(row)
                 pos_item = QTableWidgetItem(f"{lineno}:{col}")
                 pos_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                pos_item.setData(Qt.ItemDataRole.UserRole, (int(lineno), int(col)))
+                pos_item.setData(Qt.ItemDataRole.UserRole, (lineno, col))
 
                 type_item = QTableWidgetItem(kind)
                 type_item.setForeground(
@@ -153,18 +197,15 @@ class IssuesDialog(QDialog):
                 self.table.setItem(row, 0, pos_item)
                 self.table.setItem(row, 1, type_item)
                 self.table.setItem(row, 2, msg_item)
-                row += 1
 
-            if row == 0:
+            if not parsed:
                 self.table.insertRow(0)
                 item = QTableWidgetItem(t("issues.none"))
                 item.setForeground(QColor("#a6e3a1"))
                 self.table.setItem(0, 2, item)
-        except Exception as e:
-            self.table.insertRow(0)
-            item = QTableWidgetItem(t("issues.scan_error", err=e))
-            item.setForeground(QColor("#f38ba8"))
-            self.table.setItem(0, 2, item)
+
+        worker.finished_scan.connect(_on_finished)
+        worker.start()
 
     def jump_to_issue(self, index):
         row = index.row()

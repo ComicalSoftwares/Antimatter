@@ -1,11 +1,12 @@
-import subprocess
 import os
 from pathlib import Path
-from PyQt6.QtCore import QThread, pyqtSignal, Qt
+import subprocess
+from PyQt6.QtCore import QThread, Qt, pyqtSignal
 from PyQt6.QtWidgets import QFileDialog, QMessageBox, QProgressDialog
 from i18n import t
 
 BASE_DIR = Path(__file__).resolve().parent
+_ACTIVE_WORKERS = set()
 
 
 def is_sandboxed() -> bool:
@@ -57,9 +58,13 @@ def compile():
         progress.show()
 
         worker = BuildWorker(full_cmd, dest)
+        _ACTIVE_WORKERS.add(worker)
 
         def on_finished(success, message):
+            _ACTIVE_WORKERS.discard(worker)
+            worker.deleteLater()
             progress.close()
+            progress.deleteLater()
             if success:
                 QMessageBox.information(None, t("task.build.done_title"), message)
             else:
@@ -71,7 +76,6 @@ def compile():
 
         worker.finished.connect(on_finished)
         worker.start()
-        compile._active_worker = worker
 
     except Exception as e:
         QMessageBox.critical(
