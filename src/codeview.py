@@ -1390,15 +1390,15 @@ class AntimatterEditor(QFrame):
         menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         menu.setStyleSheet(theme.context_menu)
 
-        copy_act = menu.addAction(t("term.copy"))
+        copy_act = menu.addAction(t("ctx.copy"))
         copy_act.triggered.connect(self.text.copy)
-        cut_act = menu.addAction(t("term.cut"))
+        cut_act = menu.addAction(t("ctx.cut"))
         cut_act.triggered.connect(self.text.cut)
-        paste_act = menu.addAction(t("term.paste"))
+        paste_act = menu.addAction(t("ctx.paste"))
         paste_act.triggered.connect(self.text.paste)
 
         menu.addSeparator()
-        select_act = menu.addAction(t("term.select_all"))
+        select_act = menu.addAction(t("ctx.select_all"))
         select_act.triggered.connect(self.text.selectAll)
 
         menu.addSeparator()
