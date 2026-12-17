@@ -89,10 +89,10 @@ Antimatter heavily relies on these dependencies from first and third-party libra
 - [x] Markdown editing *(no live preview planned)*
 - [x] LSP and completions *(BETA)*
 - [ ] Go to definition
-- [ ] Find references
+- [X] Find references
 - [X] Symbol/method renaming
 - [X] Format file (Clean up the script)
-- [ ] Multi-cursor editing
+- [X] Multi-cursor editing
 
 ### Debugging/Testing, Files/Project management & Terminal
 - [x] File manager
