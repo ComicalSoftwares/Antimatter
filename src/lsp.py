@@ -353,6 +353,42 @@ class LspClient:
 
         return edits_by_uri or None
 
+    async def references(self, line, col, include_declaration=True):
+        if not self.running or not self._uri:
+            return []
+
+        result = await self._request(
+            "textDocument/references",
+            {
+                "textDocument": {"uri": self._uri},
+                "position": {"line": line, "character": col},
+                "context": {"includeDeclaration": include_declaration},
+            },
+            timeout=self.REQUEST_TIMEOUT,
+        )
+        if not result or not isinstance(result, list):
+            return []
+
+        refs = []
+        for loc in result:
+            uri = loc.get("uri")
+            rng = loc.get("range") or {}
+            start = rng.get("start") or {}
+            end = rng.get("end") or {}
+            if uri and "line" in start and "character" in start:
+                refs.append(
+                    {
+                        "uri": uri,
+                        "line": start["line"],
+                        "character": start["character"],
+                        "end_line": end.get("line", start["line"]),
+                        "end_character": end.get(
+                            "character", start["character"] + 1
+                        ),
+                    }
+                )
+        return refs
+
     async def _request(self, method, params, timeout=None):
         if not self.alive:
             return None

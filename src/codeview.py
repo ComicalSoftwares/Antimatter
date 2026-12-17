@@ -2,6 +2,7 @@ import os
 import re
 import asyncio
 import threading
+from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 from PyQt6.QtCore import (
@@ -37,6 +38,7 @@ from PyQt6.QtWidgets import (
     QToolButton,
     QInputDialog,
     QMessageBox,
+    QDialog,
 )
 from lsp import LspClient
 from i18n import t
@@ -197,6 +199,7 @@ class AntimatterTextEdit(QPlainTextEdit):
         self.highlighter = None
         self.python_mode = False
         self.comment_prefix = "#"
+        self._extra_cursors = []
 
         self.setStyleSheet(theme.code)
         self.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
@@ -251,9 +254,176 @@ class AntimatterTextEdit(QPlainTextEdit):
         self.update_line_number_area_width(0)
         self._refresh_selections()
 
+    def clear_extra_cursors(self):
+        if self._extra_cursors:
+            self._extra_cursors.clear()
+            self._refresh_selections()
+            self.line_number_area.update()
+
+    def has_multi_cursors(self) -> bool:
+        return bool(self._extra_cursors)
+
+    def add_cursor_at_pos(self, pos: int):
+        cursor = QTextCursor(self.document())
+        cursor.setPosition(max(0, min(pos, self.document().characterCount() - 1)))
+        entry = (
+            cursor.blockNumber(),
+            cursor.columnNumber(),
+            cursor.blockNumber(),
+            cursor.columnNumber(),
+        )
+        if entry not in self._extra_cursors:
+            self._extra_cursors.append(entry)
+            self._refresh_selections()
+            self.line_number_area.update()
+
+    def add_cursor_line(self, delta_lines: int):
+        anchors = [
+            (self.textCursor().blockNumber(), self.textCursor().columnNumber())
+        ]
+        for sb, sc, _, _ in self._extra_cursors:
+            anchors.append((sb, sc))
+        last_b, last_c = anchors[-1]
+        target_b = max(0, min(self.document().blockCount() - 1, last_b + delta_lines))
+        block = self.document().findBlockByNumber(target_b)
+        max_col = max(0, len(block.text()))
+        col = min(last_c, max_col)
+        entry = (target_b, col, target_b, col)
+        if entry not in self._extra_cursors and (target_b, col) != (
+            self.textCursor().blockNumber(),
+            self.textCursor().columnNumber(),
+        ):
+            self._extra_cursors.append(entry)
+            self._refresh_selections()
+            self.line_number_area.update()
+
+    def select_next_occurrence(self):
+        cur = self.textCursor()
+        if not cur.hasSelection():
+            cur.select(QTextCursor.SelectionType.WordUnderCursor)
+        target = cur.selectedText()
+        if not target or "\u2029" in target:
+            return
+
+        flags = QTextDocument.FindFlag.FindCaseSensitively
+        doc = self.document()
+        found = doc.find(target, cur.selectionEnd(), flags)
+        if found.isNull():
+            found = doc.find(target, 0, flags)
+        if found.isNull():
+            return
+        if (
+            found.selectionStart() == cur.selectionStart()
+            and found.selectionEnd() == cur.selectionEnd()
+        ):
+            return
+
+        c_start = QTextCursor(doc)
+        c_start.setPosition(found.selectionStart())
+        c_end = QTextCursor(doc)
+        c_end.setPosition(found.selectionEnd())
+        entry = (
+            c_start.blockNumber(),
+            c_start.columnNumber(),
+            c_end.blockNumber(),
+            c_end.columnNumber(),
+        )
+        if entry not in self._extra_cursors:
+            self._extra_cursors.append(entry)
+            self._refresh_selections()
+
+    def _to_cursor(self, sb: int, sc: int, eb: int, ec: int) -> QTextCursor:
+        doc = self.document()
+        b1 = doc.findBlockByNumber(max(0, min(doc.blockCount() - 1, sb)))
+        b2 = doc.findBlockByNumber(max(0, min(doc.blockCount() - 1, eb)))
+        p1 = b1.position() + min(sc, max(0, len(b1.text())))
+        p2 = b2.position() + min(ec, max(0, len(b2.text())))
+        c = QTextCursor(doc)
+        c.setPosition(p1)
+        if p2 != p1:
+            c.setPosition(p2, QTextCursor.MoveMode.KeepAnchor)
+        return c
+
+    def _from_cursor(self, c: QTextCursor):
+        doc = self.document()
+        s = doc.findBlock(c.selectionStart())
+        e = doc.findBlock(c.selectionEnd())
+        sc = c.selectionStart() - s.position()
+        ec = c.selectionEnd() - e.position()
+        return (s.blockNumber(), sc, e.blockNumber(), ec)
+
+    def _apply_multi_edit(self, op_fn):
+        doc = self.document()
+        all_items = [self._from_cursor(self.textCursor())] + list(self._extra_cursors)
+        cursors_with_pos = [(self._to_cursor(*item), item) for item in all_items]
+        cursors_with_pos.sort(key=lambda pair: pair[0].selectionStart(), reverse=True)
+
+        edit_block = QTextCursor(doc)
+        edit_block.beginEditBlock()
+        updated = []
+        primary_updated = None
+
+        for idx, (c, _orig) in enumerate(cursors_with_pos):
+            op_fn(c)
+            tuple_val = self._from_cursor(c)
+            if idx == len(cursors_with_pos) - 1:
+                primary_updated = tuple_val
+            else:
+                updated.append(tuple_val)
+
+        edit_block.endEditBlock()
+
+        if primary_updated:
+            self.setTextCursor(self._to_cursor(*primary_updated))
+        self._extra_cursors = updated
+        self._refresh_selections()
+        self.line_number_area.update()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and (
+            event.modifiers() & Qt.KeyboardModifier.AltModifier
+        ):
+            pos = self.cursorForPosition(event.pos()).position()
+            self.add_cursor_at_pos(pos)
+            event.accept()
+            return
+
+        if event.button() == Qt.MouseButton.LeftButton and self._extra_cursors:
+            self.clear_extra_cursors()
+
+        super().mousePressEvent(event)
+
     def keyPressEvent(self, event):
         key = event.key()
         ctrl = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
+        alt = bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)
+
+        if key == Qt.Key.Key_Escape and self._extra_cursors:
+            self.clear_extra_cursors()
+            return
+
+        if self._extra_cursors and not ctrl and not alt:
+            if key == Qt.Key.Key_Backspace:
+                self._apply_multi_edit(
+                    lambda c: c.deletePreviousChar()
+                    if not c.hasSelection()
+                    else c.removeSelectedText()
+                )
+                return
+            if key == Qt.Key.Key_Delete:
+                self._apply_multi_edit(
+                    lambda c: c.deleteChar()
+                    if not c.hasSelection()
+                    else c.removeSelectedText()
+                )
+                return
+            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                self._apply_multi_edit(lambda c: c.insertText("\n"))
+                return
+            if event.text() and event.text().isprintable():
+                txt = event.text()
+                self._apply_multi_edit(lambda c: c.insertText(txt))
+                return
 
         if key == Qt.Key.Key_Tab and not ctrl:
             cursor = self.textCursor()
@@ -544,6 +714,25 @@ class AntimatterTextEdit(QPlainTextEdit):
             s.format.setBackground(QColor("#313244"))
             sels.append(s)
 
+        for sb, sc, eb, ec in getattr(self, "_extra_cursors", []):
+            mc = self._to_cursor(sb, sc, eb, ec)
+            if mc.hasSelection():
+                sel_extra = QTextEdit.ExtraSelection()
+                sel_extra.cursor = mc
+                sel_extra.format.setBackground(QColor("#45475a"))
+                sels.append(sel_extra)
+            caret = QTextEdit.ExtraSelection()
+            cc = QTextCursor(self.document())
+            caret_pos = mc.position()
+            cc.setPosition(caret_pos)
+            cc.setPosition(
+                min(self.document().characterCount(), caret_pos + 1),
+                QTextCursor.MoveMode.KeepAnchor,
+            )
+            caret.cursor = cc
+            caret.format.setBackground(QColor("#f5c2e7"))
+            sels.append(caret)
+
         self.setExtraSelections(sels)
 
 
@@ -634,6 +823,40 @@ class FindBar(QFrame):
 class LspSignals(QObject):
     completions_ready = pyqtSignal(list)
     rename_ready = pyqtSignal(object)
+    references_ready = pyqtSignal(str, list)
+
+
+class ReferencesDialog(QDialog):
+    def __init__(self, symbol_name, refs, on_jump, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(f"References — {symbol_name}")
+        self.resize(620, 320)
+        self._refs = refs
+        self._on_jump = on_jump
+
+        layout = QVBoxLayout(self)
+        header = QLabel(f"{len(refs)} reference(s) for '{symbol_name}':")
+        layout.addWidget(header)
+
+        self.list_widget = QListWidget(self)
+        for r in refs:
+            path = os.path.abspath(url2pathname(urlparse(r["uri"]).path))
+            display = (
+                f"{os.path.basename(path)}:{r['line'] + 1}:{r['character'] + 1}"
+                f"  —  {path}"
+            )
+            self.list_widget.addItem(display)
+
+        self.list_widget.itemActivated.connect(self._jump_current)
+        self.list_widget.itemClicked.connect(self._jump_current)
+        layout.addWidget(self.list_widget)
+
+    def _jump_current(self, _item):
+        row = self.list_widget.currentRow()
+        if 0 <= row < len(self._refs):
+            ref = self._refs[row]
+            path = os.path.abspath(url2pathname(urlparse(ref["uri"]).path))
+            self._on_jump(path, ref["line"], ref["character"])
 
 
 class AntimatterEditor(QFrame):
@@ -665,6 +888,7 @@ class AntimatterEditor(QFrame):
         self.lsp_signals = LspSignals()
         self.lsp_signals.completions_ready.connect(self._display_popup)
         self.lsp_signals.rename_ready.connect(self._on_rename_ready)
+        self.lsp_signals.references_ready.connect(self._on_references_ready)
 
         threading.Thread(target=self._run_async_loop, daemon=True).start()
 
@@ -1008,6 +1232,80 @@ class AntimatterEditor(QFrame):
             elif hasattr(win, "apply_edits_to_file"):
                 win.apply_edits_to_file(file_path, edits)
 
+    def find_references(self):
+        cursor = self.text.textCursor()
+        if not cursor.hasSelection():
+            cursor.select(QTextCursor.SelectionType.WordUnderCursor)
+        symbol = cursor.selectedText().strip()
+        if not symbol:
+            return
+
+        if self.lsp_enabled and self.lsp.running:
+            if self.lsp_timer.isActive():
+                self.lsp_timer.stop()
+                self._send_lsp_change()
+
+            line = cursor.blockNumber()
+            col = cursor.columnNumber()
+
+            async def do_refs():
+                refs = await self.lsp.references(line, col, include_declaration=True)
+                self.lsp_signals.references_ready.emit(symbol, refs)
+
+            asyncio.run_coroutine_threadsafe(do_refs(), self.loop)
+            return
+
+        refs = []
+        uri = (
+            Path(self._current_file_path).resolve().as_uri()
+            if self._current_file_path
+            else "file:///untitled.py"
+        )
+        pattern = re.compile(rf"\b{re.escape(symbol)}\b")
+        for block_idx in range(self.text.document().blockCount()):
+            btext = self.text.document().findBlockByNumber(block_idx).text()
+            for m in pattern.finditer(btext):
+                refs.append(
+                    {
+                        "uri": uri,
+                        "line": block_idx,
+                        "character": m.start(),
+                        "end_line": block_idx,
+                        "end_character": m.end(),
+                    }
+                )
+        self._on_references_ready(symbol, refs)
+
+    def _on_references_ready(self, symbol, refs):
+        if not refs:
+            QMessageBox.information(
+                self, "Find References", f"No references found for '{symbol}'."
+            )
+            return
+
+        win = self.window()
+
+        def jump_to(file_path, line, col):
+            if hasattr(win, "open_file_by_path"):
+                win.open_file_by_path(file_path)
+            target_ed = (
+                win.get_current_editor()
+                if hasattr(win, "get_current_editor")
+                else self
+            )
+            if target_ed:
+                block = target_ed.text.document().findBlockByNumber(line)
+                if block.isValid():
+                    pos = block.position() + min(col, max(0, len(block.text())))
+                    c = QTextCursor(target_ed.text.document())
+                    c.setPosition(pos)
+                    target_ed.text.setTextCursor(c)
+                    target_ed.text.centerCursor()
+                    target_ed.text.setFocus()
+
+        dlg = ReferencesDialog(symbol, refs, jump_to, self)
+        dlg.exec()
+
     def _apply_text_edits(self, edits):
         doc = self.text.document()
 
@@ -1108,6 +1406,15 @@ class AntimatterEditor(QFrame):
         find.triggered.connect(lambda: self.open_find(False))
         rep = menu.addAction(t("ctx.replace"))
         rep.triggered.connect(lambda: self.open_find(True))
+
+        menu.addSeparator()
+        refs_act = menu.addAction("Find References")
+        refs_act.triggered.connect(self.find_references)
+        next_occ_act = menu.addAction("Add Next Occurrence")
+        next_occ_act.triggered.connect(self.text.select_next_occurrence)
+        if self.text.has_multi_cursors():
+            clear_mc_act = menu.addAction("Clear Extra Cursors")
+            clear_mc_act.triggered.connect(self.text.clear_extra_cursors)
 
         if self.lsp_enabled:
             menu.addSeparator()
