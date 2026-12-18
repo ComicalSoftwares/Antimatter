@@ -194,5 +194,8 @@
   "task.symbol.title": "Symbol umbenennen",
   "task.symbol.prompt": "„{name}“ umbenennen in:",
   "task.symbol.lsp_required": "Python-LSP muss für eine gespeicherte .py-Datei aktiv sein, um Symbole umzubenennen.",
-  "task.symbol.no_results": "Keine Umbenennungsreferenzen für dieses Symbol gefunden."
+  "task.symbol.no_results": "Keine Umbenennungsreferenzen für dieses Symbol gefunden.",
+  "menu.ref": "Referenzen suchen",
+  "menu.next.ref": "Nächstes Vorkommen hinzufügen",
+  "menu.cursor": "Zusätzliche Cursor entfernen"
 }

@@ -194,5 +194,8 @@
   "task.symbol.title": "Renomear símbolo",
   "task.symbol.prompt": "Renomear '{name}' para:",
   "task.symbol.lsp_required": "O Python LSP deve estar em execução em um arquivo .py salvo para renomear símbolos.",
-  "task.symbol.no_results": "Nenhuma referência de renomeação encontrada para este símbolo."
+  "task.symbol.no_results": "Nenhuma referência de renomeação encontrada para este símbolo.",
+  "menu.ref": "Encontrar referências",
+  "menu.next.ref": "Adicionar próxima ocorrência",
+  "menu.cursor": "Limpar cursores extras"
 }

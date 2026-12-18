@@ -194,5 +194,8 @@
   "task.symbol.title": "Sembolü Yeniden Adlandır",
   "task.symbol.prompt": "'{name}' sembolünü şununla yeniden adlandır:",
   "task.symbol.lsp_required": "Sembolleri yeniden adlandırmak için kaydedilmiş bir .py dosyasında Python LSP çalışıyor olmalıdır.",
-  "task.symbol.no_results": "Bu sembol için yeniden adlandırma referansı bulunamadı."
+  "task.symbol.no_results": "Bu sembol için yeniden adlandırma referansı bulunamadı.",
+  "menu.ref": "Referansları bul",
+  "menu.next.ref": "Sonraki eşleşmeyi ekle",
+  "menu.cursor": "Ek imleçleri temizle"
 }

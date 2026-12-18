@@ -1279,7 +1279,7 @@ class AntimatterEditor(QFrame):
     def _on_references_ready(self, symbol, refs):
         if not refs:
             QMessageBox.information(
-                self, "Find References", f"No references found for '{symbol}'."
+                self, t("menu.ref"), t("find.no_results")
             )
             return
 
@@ -1408,12 +1408,12 @@ class AntimatterEditor(QFrame):
         rep.triggered.connect(lambda: self.open_find(True))
 
         menu.addSeparator()
-        refs_act = menu.addAction("Find References")
+        refs_act = menu.addAction(t("menu.ref"))
         refs_act.triggered.connect(self.find_references)
-        next_occ_act = menu.addAction("Add Next Occurrence")
+        next_occ_act = menu.addAction(t("menu.next.ref"))
         next_occ_act.triggered.connect(self.text.select_next_occurrence)
         if self.text.has_multi_cursors():
-            clear_mc_act = menu.addAction("Clear Extra Cursors")
+            clear_mc_act = menu.addAction(t("menu.cursor"))
             clear_mc_act.triggered.connect(self.text.clear_extra_cursors)
 
         if self.lsp_enabled:

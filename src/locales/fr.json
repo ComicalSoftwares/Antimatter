@@ -194,5 +194,8 @@
   "task.symbol.title": "Renommer le symbole",
   "task.symbol.prompt": "Renommer « {name} » en :",
   "task.symbol.lsp_required": "Le serveur LSP Python doit être actif sur un fichier .py enregistré pour renommer un symbole.",
-  "task.symbol.no_results": "Aucune référence trouvée pour ce symbole."
+  "task.symbol.no_results": "Aucune référence trouvée pour ce symbole.",
+  "menu.ref": "Rechercher les références",
+  "menu.next.ref": "Ajouter l'occurrence suivante",
+  "menu.cursor": "Effacer les curseurs supplémentaires"
 }

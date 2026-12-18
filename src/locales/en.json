@@ -194,5 +194,8 @@
   "task.symbol.title": "Rename Symbol",
   "task.symbol.prompt": "Rename '{name}' to:",
   "task.symbol.lsp_required": "Python LSP must be running on a saved .py file to rename symbols.",
-  "task.symbol.no_results": "No rename references found for this symbol."
+  "task.symbol.no_results": "No rename references found for this symbol.",
+  "menu.ref": "Find references",
+  "menu.next.ref": "Add next occurrence",
+  "menu.cursor": "Clear extra cursors"
 }

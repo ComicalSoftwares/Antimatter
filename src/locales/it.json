@@ -194,5 +194,8 @@
   "task.symbol.title": "Rinomina simbolo",
   "task.symbol.prompt": "Rinomina «{name}» in:",
   "task.symbol.lsp_required": "Python LSP deve essere in esecuzione su un file .py salvato per rinominare i simboli.",
-  "task.symbol.no_results": "Nessun riferimento di rinomina trovato per questo simbolo."
+  "task.symbol.no_results": "Nessun riferimento di rinomina trovato per questo simbolo.",
+  "menu.ref": "Trova riferimenti",
+  "menu.next.ref": "Aggiungi occorrenza successiva",
+  "menu.cursor": "Rimuovi cursori aggiuntivi"
 }

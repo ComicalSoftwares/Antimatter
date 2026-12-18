@@ -194,5 +194,8 @@
   "task.symbol.title": "Renombrar símbolo",
   "task.symbol.prompt": "Renombrar «{name}» a:",
   "task.symbol.lsp_required": "El servidor LSP de Python debe estar ejecutándose en un archivo .py guardado para renombrar símbolos.",
-  "task.symbol.no_results": "No se encontraron referencias para renombrar este símbolo."
+  "task.symbol.no_results": "No se encontraron referencias para renombrar este símbolo.",
+  "menu.ref": "Buscar referencias",
+  "menu.next.ref": "Añadir siguiente coincidencia",
+  "menu.cursor": "Borrar cursores adicionales"
 }

@@ -194,5 +194,8 @@
   "task.symbol.title": "Symbool hernoemen",
   "task.symbol.prompt": "'{name}' hernoemen naar:",
   "task.symbol.lsp_required": "Python LSP moet actief zijn op een opgeslagen .py-bestand om symbolen te hernoemen.",
-  "task.symbol.no_results": "Geen verwijzingen gevonden om dit symbool te hernoemen."
+  "task.symbol.no_results": "Geen verwijzingen gevonden om dit symbool te hernoemen.",
+  "menu.ref": "Verwijzingen zoeken",
+  "menu.next.ref": "Volgende overeenkomst toevoegen",
+  "menu.cursor": "Extra cursors wissen"
 }
