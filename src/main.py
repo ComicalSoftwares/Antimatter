@@ -32,7 +32,7 @@ from PyQt6.QtWidgets import (
     QLabel,
 )
 import codeview
-import task
+import build
 import util
 import terminal
 import git
@@ -494,15 +494,15 @@ class AntimatterApp(QMainWindow):
 
         view_menu = menubar.addMenu(t("menu.view"))
         view_menu.addAction(self.sidebar_dock.toggleViewAction())
-        if not task.is_sandboxed():
+        if not build.is_sandboxed():
             self._add_menu_action(
                 view_menu, "menu.view.toggle_terminal", self.toggle_terminal, "Ctrl+T"
             )
 
         task_menu = menubar.addMenu(t("menu.task"))
-        if not task.is_sandboxed():
+        if not build.is_sandboxed():
             self._add_menu_action(task_menu, "menu.task.run", self.Drun, "F5")
-            self._add_menu_action(task_menu, "menu.task.build", task.compile, "Ctrl+F5")
+            self._add_menu_action(task_menu, "menu.task.build", build.compile, "Ctrl+F5")
         self._add_menu_action(task_menu, "menu.task.issues", self.issues, "Ctrl+I")
         self._add_menu_action(
             task_menu, "menu.task.reformat", self.reformat_code, "Ctrl+Shift+R"
@@ -512,7 +512,7 @@ class AntimatterApp(QMainWindow):
         )
 
         tools_menu = menubar.addMenu(t("menu.tools"))
-        if not task.is_sandboxed():
+        if not build.is_sandboxed():
             self._add_menu_action(tools_menu, "menu.tools.venv", util.project)
             self._add_menu_action(tools_menu, "menu.tools.updates", util.update)
             tools_menu.addSeparator()
@@ -529,7 +529,7 @@ class AntimatterApp(QMainWindow):
         self._add_menu_action(tools_menu, "menu.tools.docs", util.docs, "F1")
         self._add_menu_action(tools_menu, "menu.tools.about", util.about, "F2")
 
-        if not task.is_sandboxed():
+        if not build.is_sandboxed():
             git_menu = menubar.addMenu(t("menu.git"))
             self._add_menu_action(
                 git_menu,
