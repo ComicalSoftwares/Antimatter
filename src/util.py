@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
 from i18n import t
 import theme
 
-CURRENT_VERSION = "2.1 | BETA"
+CURRENT_VERSION = "2.2 | BETA"
 BASE_DIR = Path(__file__).resolve().parent
 _ACTIVE_WORKERS = set()
 

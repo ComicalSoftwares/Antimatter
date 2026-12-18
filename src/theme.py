@@ -385,6 +385,3 @@ flat_button_style = f"""
         border: none;
     }}
 """
-```[cite: 12]
-
-Are there any other modules in Antimatter you want to tidy up next, or are you ready to test the theme?
