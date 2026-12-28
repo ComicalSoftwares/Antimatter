@@ -252,6 +252,12 @@ diff_browser = f"""
     font-size: 11px; border-radius: 15px;
 """
 
+finder = f"""
+    background-color: {BG_DIFF}; color: {FG_BRIGHT};
+    font-family: 'Consolas', 'Monospace';
+    font-size: 13.5px; border-radius: 14px;
+"""
+
 table = f"""
     QTableWidget {{
         background-color: {BG};

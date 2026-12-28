@@ -132,7 +132,7 @@ class ProjectFindReplaceDialog(QDialog):
         root.addLayout(row2)
 
         self.results_list = QListWidget(self)
-        self.results_list.setStyleSheet(theme.diff_browser)
+        self.results_list.setStyleSheet(theme.finder)
         root.addWidget(self.results_list)
 
 
