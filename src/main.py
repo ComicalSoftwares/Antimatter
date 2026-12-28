@@ -154,6 +154,7 @@ class AntimatterApp(QMainWindow):
 
         # File Dock Sidebar
         self.sidebar_dock = QDockWidget(t("dock.file_manager"), self)
+        self.sidebar_dock.setObjectName("SidebarDock")
         self.sidebar_dock.setWidget(self.tree)
         self.sidebar_dock.setFeatures(
             QDockWidget.DockWidgetFeature.DockWidgetClosable
@@ -162,8 +163,17 @@ class AntimatterApp(QMainWindow):
         self.sidebar_dock.setAllowedAreas(
             Qt.DockWidgetArea.LeftDockWidgetArea | Qt.DockWidgetArea.RightDockWidgetArea
         )
-        self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.sidebar_dock)
+
+        saved_area = self.settings.get("sidebar_area", "left")
+        area = (
+            Qt.DockWidgetArea.RightDockWidgetArea
+            if saved_area == "right"
+            else Qt.DockWidgetArea.LeftDockWidgetArea
+        )
+        self.addDockWidget(area, self.sidebar_dock)
+        self.sidebar_dock.dockLocationChanged.connect(self._on_sidebar_location_changed)
         self.sidebar_dock.hide()
+
 
         # Tab bar
         self.tabs = QTabWidget()
@@ -191,6 +201,15 @@ class AntimatterApp(QMainWindow):
         self._setup_menubar()
         self._setup_shortcuts()
         self.handle_startup_arguments()
+
+    def _on_sidebar_location_changed(self, area):
+        if area == Qt.DockWidgetArea.RightDockWidgetArea:
+            self.settings["sidebar_area"] = "right"
+        elif area == Qt.DockWidgetArea.LeftDockWidgetArea:
+            self.settings["sidebar_area"] = "left"
+        else:
+            return
+        settings.save(self.settings)
 
     def _update_window_title(self):
         if self.project_root:
@@ -242,7 +261,8 @@ class AntimatterApp(QMainWindow):
         )
         if folder:
             self.load_project_folder(folder)
-            self.sidebar_dock.show()
+            if self.settings.get("sidebar_visible", True):
+                self.sidebar_dock.show()
 
     def get_project_root(self):
         return self.project_root
@@ -502,13 +522,18 @@ class AntimatterApp(QMainWindow):
         task_menu = menubar.addMenu(t("menu.task"))
         if not build.is_sandboxed():
             self._add_menu_action(task_menu, "menu.task.run", self.Drun, "F5")
-            self._add_menu_action(task_menu, "menu.task.build", build.compile, "Ctrl+F5")
+            self._add_menu_action(
+                task_menu, "menu.task.build", build.compile, "Ctrl+F5"
+            )
         self._add_menu_action(task_menu, "menu.task.issues", self.issues, "Ctrl+I")
         self._add_menu_action(
             task_menu, "menu.task.reformat", self.reformat_code, "Ctrl+Shift+R"
         )
         self._add_menu_action(
-            task_menu, "menu.task.symbol", self.rename_symbol, "Ctrl+Shift+F"
+            task_menu, "menu.task.symbol", self.rename_symbol, "Ctrl+Shift+H"
+        )
+        self._add_menu_action(
+            task_menu, "menu.task.superfind", self.find_in_project, "Ctrl+Shift+F"
         )
 
         tools_menu = menubar.addMenu(t("menu.tools"))
@@ -767,23 +792,17 @@ class AntimatterApp(QMainWindow):
             ext = EXTENSION_MAP.get(selected_filter, "")
             if ext:
                 file_path = file_path.with_suffix(ext)
-
         path2 = str(file_path)
 
         try:
             content = editor.get()
             with open(path2, "w", encoding="utf-8") as f:
                 f.write(content)
-
-            filename = file_path.name
-            self.tabs_data[editor]["path"] = path2
-            self.tabs_data[editor]["title"] = filename
             self.mark_tab_saved(editor)
-            if hasattr(editor, "start_lsp"):
-                editor.start_lsp(path2)
-            if hasattr(editor, "set_file_path"):
-                editor.set_file_path(path2)
-            discord.update_rpc(filename, is_file_path=False, project=self.project_name)
+            if not discord.is_custom:
+                discord.update_rpc(
+                    Path(path2).name, is_file_path=False, project=self.project_name
+                )
             return True
         except Exception as e:
             QMessageBox.critical(
@@ -803,13 +822,31 @@ class AntimatterApp(QMainWindow):
             with open(path, "w", encoding="utf-8") as f:
                 f.write(content)
             self.mark_tab_saved(editor)
-            discord.update_rpc(Path(path).name)
+            if not discord.is_custom:
+                discord.update_rpc(
+                    Path(path).name, is_file_path=False, project=self.project_name
+                )
         except Exception as e:
             QMessageBox.critical(
                 self, t("dialog.save_error.title"), t("dialog.save_error.body", err=e)
             )
             return False
         return True
+        
+    def find_in_project(self):
+        if not self.project_root or not os.path.isdir(self.project_root):
+            QMessageBox.information(
+                self, t("common.error"), t("dialog.open_folder")
+            )
+            return
+        ed = self.get_current_editor()
+        initial = ""
+        if ed and ed.text.textCursor().hasSelection():
+            sel = ed.text.textCursor().selectedText()
+            if "\u2029" not in sel:
+                initial = sel
+        dlg = codeview.ProjectFindReplaceDialog(self, initial_query=initial, parent=self)
+        dlg.exec()
 
     def show_terminal(self):
         if not self.terminal_container.isVisible():
@@ -850,6 +887,19 @@ class AntimatterApp(QMainWindow):
                 return
         for widget in list(self.tabs_data):
             widget.shutdown()
+
+        area = self.dockWidgetArea(self.sidebar_dock)
+        if area in (
+            Qt.DockWidgetArea.LeftDockWidgetArea,
+            Qt.DockWidgetArea.RightDockWidgetArea,
+        ):
+            self.settings["sidebar_area"] = (
+                "right" if area == Qt.DockWidgetArea.RightDockWidgetArea else "left"
+            )
+            settings.save(self.settings)
+
+        settings.save(self.settings)
+
         discord.disconnect()
         super().closeEvent(event)
 

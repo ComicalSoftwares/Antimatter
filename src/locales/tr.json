@@ -195,7 +195,11 @@
   "task.symbol.prompt": "'{name}' sembolünü şununla yeniden adlandır:",
   "task.symbol.lsp_required": "Sembolleri yeniden adlandırmak için kaydedilmiş bir .py dosyasında Python LSP çalışıyor olmalıdır.",
   "task.symbol.no_results": "Bu sembol için yeniden adlandırma referansı bulunamadı.",
+  "menu.task.superfind": "Projede Bul/Değiştir\tCtrl+Shift+F",
   "menu.ref": "Referansları bul",
   "menu.next.ref": "Sonraki eşleşmeyi ekle",
-  "menu.cursor": "Ek imleçleri temizle"
+  "find.project": "Projede Bul/Değiştir",
+  "menu.cursor": "Ek imleçleri temizle",
+  "find.project.matches": "{files} dosyada {matches} eşleşme",
+  "replace.project.matches": "{files} dosyada {matches} eşleşme değiştirildi"
 }

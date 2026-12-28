@@ -46,6 +46,249 @@ import theme
 import builtins
 import keyword
 
+SKIP_DIRS = {
+    ".git",
+    ".hg",
+    ".svn",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".mypy_cache",
+    ".ruff_cache",
+    "node_modules",
+    "build",
+    "dist",
+}
+TEXT_EXTS = {
+    ".py",
+    ".pyw",
+    ".gd",
+    ".tscn",
+    ".tres",
+    ".md",
+    ".txt",
+    ".json",
+    ".toml",
+    ".yaml",
+    ".yml",
+    ".cfg",
+    ".ini",
+    ".sh",
+    ".c",
+    ".h",
+    ".cpp",
+    ".hpp",
+    ".js",
+    ".ts",
+    ".css",
+    ".html",
+}
+
+
+class ProjectFindReplaceDialog(QDialog):
+    def __init__(self, main_window, initial_query="", parent=None):
+        super().__init__(parent or main_window)
+        self.main = main_window
+        self._results = []
+
+        self.setWindowTitle(t("find.project"))
+        self.resize(780, 500)
+        self.setStyleSheet(theme.findbar)
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(8, 6, 8, 6)
+        root.setSpacing(4)
+
+        # Row 1
+        row1 = QHBoxLayout()
+        row1.setContentsMargins(0, 0, 0, 0)
+        row1.setSpacing(4)
+        self.find_edit = QLineEdit(initial_query)
+        self.find_edit.setPlaceholderText(t("find.placeholder"))
+        self.count_label = QLabel("")
+        self.count_label.setMinimumWidth(110)
+        self.case_btn = QToolButton(
+            text="Aa", checkable=True, toolTip=t("find.match_case")
+        )
+        self.regex_btn = QToolButton(text=".*", checkable=True, toolTip="Regex")
+        btn_find = QToolButton(text=t("find.placeholder"))
+        btn_close = QToolButton(text="×", toolTip=t("find.close"))
+        for btn in (self.case_btn, self.regex_btn, btn_find, btn_close):
+            btn.setStyleSheet(theme.flat_button_style)
+        for w in (self.find_edit, self.count_label, self.case_btn, self.regex_btn, btn_find, btn_close):
+            row1.addWidget(w)
+        root.addLayout(row1)
+
+        # Row 2
+        row2 = QHBoxLayout()
+        row2.setContentsMargins(0, 0, 0, 0)
+        row2.setSpacing(4)
+        self.repl_edit = QLineEdit()
+        self.repl_edit.setPlaceholderText(t("find.replace_placeholder"))
+        btn_replace = QToolButton(text=t("find.replace_all"))
+        btn_replace.setStyleSheet(theme.flat_button_style)
+        row2.addWidget(self.repl_edit)
+        row2.addWidget(btn_replace)
+        root.addLayout(row2)
+
+        self.results_list = QListWidget(self)
+        self.results_list.setStyleSheet(theme.diff_browser)
+        root.addWidget(self.results_list)
+
+
+        self.status_label = QLabel("")
+        root.addWidget(self.status_label)
+
+        self.find_edit.returnPressed.connect(self.run_search)
+        btn_find.clicked.connect(self.run_search)
+        btn_replace.clicked.connect(self.replace_in_project)
+        self.results_list.itemActivated.connect(self._jump_to_item)
+        self.results_list.itemClicked.connect(self._jump_to_item)
+
+        if initial_query:
+            self.run_search()
+
+    def _compile_pattern(self):
+        query = self.find_edit.text()
+        if not query:
+            return None
+        flags = 0 if self.case_btn.isChecked() else re.IGNORECASE
+        expr = query if self.regex_btn.isChecked() else re.escape(query)
+        try:
+            return re.compile(expr, flags)
+        except re.error as exc:
+            QMessageBox.warning(self, t("common.error"), str(exc))
+            return None
+
+    def _iter_project_files(self):
+        root = self.main.get_project_root()
+        if not root or not os.path.isdir(root):
+            return
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
+            for fn in sorted(filenames):
+                p = os.path.join(dirpath, fn)
+                if Path(fn).suffix.lower() in TEXT_EXTS:
+                    yield p
+
+    def _open_tab_for_path(self, file_path):
+        norm = os.path.abspath(file_path)
+        for widget, data in self.main.tabs_data.items():
+            p = data.get("path")
+            if p and os.path.abspath(p) == norm:
+                return widget, data
+        return None, None
+
+    def run_search(self):
+        pattern = self._compile_pattern()
+        self.results_list.clear()
+        self._results.clear()
+        if not pattern:
+            self.status_label.setText("")
+            return
+
+        root = self.main.get_project_root()
+        if not root:
+            self.status_label.setText(t("dialog.open_folder"))
+            return
+
+        file_count = 0
+        for file_path in self._iter_project_files():
+            _widget, data = self._open_tab_for_path(file_path)
+            if data is not None:
+                text = data["editor"].get()
+            else:
+                try:
+                    text = Path(file_path).read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    continue
+
+            matched_in_file = False
+            for line_idx, line in enumerate(text.splitlines()):
+                for m in pattern.finditer(line):
+                    if m.start() == m.end():
+                        continue
+                    matched_in_file = True
+                    self._results.append(
+                        (file_path, line_idx, m.start(), m.end(), line.strip())
+                    )
+                    rel = os.path.relpath(file_path, root)
+                    self.results_list.addItem(
+                        f"{rel}:{line_idx + 1}:{m.start() + 1}  —  {line.strip()}"
+                    )
+                    if len(self._results) >= 2000:
+                        break
+                if len(self._results) >= 2000:
+                    break
+            if matched_in_file:
+                file_count += 1
+            if len(self._results) >= 2000:
+                break
+
+        self.status_label.setText(t("find.project.matches").format(matches=len(self._results), files=file_count))
+
+    def _jump_to_item(self, _item):
+        row = self.results_list.currentRow()
+        if not (0 <= row < len(self._results)):
+            return
+        file_path, line_idx, col_start, col_end, _line = self._results[row]
+        self.main.open_file_by_path(file_path)
+        ed = self.main.get_current_editor()
+        if not ed:
+            return
+        block = ed.text.document().findBlockByNumber(line_idx)
+        if block.isValid():
+            c = QTextCursor(ed.text.document())
+            c.setPosition(block.position() + col_start)
+            c.setPosition(block.position() + col_end, QTextCursor.MoveMode.KeepAnchor)
+            ed.text.setTextCursor(c)
+            ed.text.centerCursor()
+            ed.text.setFocus()
+
+    def replace_in_project(self):
+        pattern = self._compile_pattern()
+        if not pattern or not self._results:
+            return
+
+        repl = self.repl_edit.text()
+        files = sorted({r[0] for r in self._results})
+        confirm = QMessageBox.question(
+            self,
+            t("find.replace_all"),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if confirm != QMessageBox.StandardButton.Yes:
+            return
+
+        total_replacements = 0
+        for file_path in files:
+            data = self._open_tab_for_path(file_path)
+            if data is not None:
+                old_text = data["editor"].get()
+                new_text, count = pattern.subn(repl, old_text)
+                if count:
+                    ed = data["editor"]
+                    cur = ed.text.textCursor()
+                    pos = cur.position()
+                    ed.text.setPlainText(new_text)
+                    cur.setPosition(min(pos, len(new_text)))
+                    ed.text.setTextCursor(cur)
+                    self.main.mark_tab_modified(ed)
+                    total_replacements += count
+            else:
+                try:
+                    old_text = Path(file_path).read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    continue
+                new_text, count = pattern.subn(repl, old_text)
+                if count:
+                    Path(file_path).write_text(new_text, encoding="utf-8")
+                    total_replacements += count
+
+        self.status_label.setText(t("replace.project.matches"))
+        self.run_search()
+
 KEYWORDS = frozenset(keyword.kwlist)
 CONSTANTS = frozenset({"True", "False", "None"})
 BUILTINS = frozenset(n for n in dir(builtins) if not n.startswith("_")) - KEYWORDS

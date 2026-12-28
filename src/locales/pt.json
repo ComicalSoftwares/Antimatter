@@ -195,7 +195,11 @@
   "task.symbol.prompt": "Renomear '{name}' para:",
   "task.symbol.lsp_required": "O Python LSP deve estar em execução em um arquivo .py salvo para renomear símbolos.",
   "task.symbol.no_results": "Nenhuma referência de renomeação encontrada para este símbolo.",
+  "menu.task.superfind": "Localizar/substituir no projeto\tCtrl+Shift+F",
   "menu.ref": "Encontrar referências",
   "menu.next.ref": "Adicionar próxima ocorrência",
-  "menu.cursor": "Limpar cursores extras"
+  "find.project": "Localizar/substituir no projeto",
+  "menu.cursor": "Limpar cursores extras",
+  "find.project.matches": "{matches} correspondência(s) em {files} arquivo(s)",
+  "replace.project.matches": "{matches} correspondência(s) substituídas em {files} arquivo(s)"
 }

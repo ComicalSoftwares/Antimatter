@@ -195,7 +195,11 @@
   "task.symbol.prompt": "„{name}“ umbenennen in:",
   "task.symbol.lsp_required": "Python-LSP muss für eine gespeicherte .py-Datei aktiv sein, um Symbole umzubenennen.",
   "task.symbol.no_results": "Keine Umbenennungsreferenzen für dieses Symbol gefunden.",
+  "menu.task.superfind": "Im Projekt suchen/ersetzen\tCtrl+Shift+F",
   "menu.ref": "Referenzen suchen",
   "menu.next.ref": "Nächstes Vorkommen hinzufügen",
-  "menu.cursor": "Zusätzliche Cursor entfernen"
+  "find.project": "Im Projekt suchen/ersetzen",
+  "menu.cursor": "Zusätzliche Cursor entfernen",
+  "find.project.matches": "{matches} Treffer in {files} Datei(en)",
+  "replace.project.matches": "{matches} Treffer in {files} Datei(en) ersetzt"
 }

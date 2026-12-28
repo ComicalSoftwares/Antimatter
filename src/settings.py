@@ -17,6 +17,7 @@ DEFAULTS = {
     "discord_rpc": True,
     "lsp_enabled": True,
     "smooth_scrolling": True,
+    "sidebar_area": "left",
 }
 
 LIMITS = {"font_size": (6, 72), "tab_width": (1, 8)}
@@ -53,7 +54,10 @@ def load():
     if not isinstance(stored, dict):
         return data
     for key, default in DEFAULTS.items():
-        data[key] = _coerce(key, default, stored.get(key, default))
+        val = _coerce(key, default, stored.get(key, default))
+        if key == "sidebar_area" and val not in ("left", "right"):
+            val = default
+        data[key] = val
     return data
 
 

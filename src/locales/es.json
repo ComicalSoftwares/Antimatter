@@ -195,7 +195,11 @@
   "task.symbol.prompt": "Renombrar «{name}» a:",
   "task.symbol.lsp_required": "El servidor LSP de Python debe estar ejecutándose en un archivo .py guardado para renombrar símbolos.",
   "task.symbol.no_results": "No se encontraron referencias para renombrar este símbolo.",
+  "menu.task.superfind": "Buscar/reemplazar en proyecto\tCtrl+Shift+F",
   "menu.ref": "Buscar referencias",
   "menu.next.ref": "Añadir siguiente coincidencia",
-  "menu.cursor": "Borrar cursores adicionales"
+  "find.project": "Buscar/reemplazar en proyecto",
+  "menu.cursor": "Borrar cursores adicionales",
+  "find.project.matches": "{matches} coincidencia(s) en {files} archivo(s)",
+  "replace.project.matches": "{matches} coincidencia(s) reemplazadas en {files} archivo(s)"
 }

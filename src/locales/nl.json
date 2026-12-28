@@ -195,7 +195,11 @@
   "task.symbol.prompt": "'{name}' hernoemen naar:",
   "task.symbol.lsp_required": "Python LSP moet actief zijn op een opgeslagen .py-bestand om symbolen te hernoemen.",
   "task.symbol.no_results": "Geen verwijzingen gevonden om dit symbool te hernoemen.",
+  "menu.task.superfind": "Zoeken/vervangen in project\tCtrl+Shift+F",
   "menu.ref": "Verwijzingen zoeken",
   "menu.next.ref": "Volgende overeenkomst toevoegen",
-  "menu.cursor": "Extra cursors wissen"
+  "find.project": "Zoeken/vervangen in project",
+  "menu.cursor": "Extra cursors wissen",
+  "find.project.matches": "{matches} overeenkomst(en) in {files} bestand(en)",
+  "replace.project.matches": "{matches} overeenkomst(en) vervangen in {files} bestand(en)"
 }

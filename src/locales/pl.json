@@ -195,7 +195,11 @@
   "task.symbol.prompt": "Zmień nazwę „{name}” na:",
   "task.symbol.lsp_required": "Serwer Python LSP musi działać na zapisanym pliku .py, aby zmieniać nazwy symboli.",
   "task.symbol.no_results": "Nie znaleziono odwołań do zmiany nazwy tego symbolu.",
+  "menu.task.superfind": "Znajdź/zamień w projekcie\tCtrl+Shift+F",
   "menu.ref": "Znajdź odwołania",
   "menu.next.ref": "Dodaj następne wystąpienie",
-  "menu.cursor": "Wyczyść dodatkowe kursory"
+  "find.project": "Znajdź/zamień w projekcie",
+  "menu.cursor": "Wyczyść dodatkowe kursory",
+  "find.project.matches": "{matches} dopasowań w {files} plikach",
+  "replace.project.matches": "Zamieniono {matches} dopasowań w {files} plikach"
 }

@@ -195,7 +195,11 @@
   "task.symbol.prompt": "Rinomina «{name}» in:",
   "task.symbol.lsp_required": "Python LSP deve essere in esecuzione su un file .py salvato per rinominare i simboli.",
   "task.symbol.no_results": "Nessun riferimento di rinomina trovato per questo simbolo.",
+  "menu.task.superfind": "Trova/sostituisci nel progetto\tCtrl+Shift+F",
   "menu.ref": "Trova riferimenti",
   "menu.next.ref": "Aggiungi occorrenza successiva",
-  "menu.cursor": "Rimuovi cursori aggiuntivi"
+  "find.project": "Trova/sostituisci nel progetto",
+  "menu.cursor": "Rimuovi cursori aggiuntivi",
+  "find.project.matches": "{matches} corrispondenza/e in {files} file",
+  "replace.project.matches": "{matches} corrispondenza/e sostituite in {files} file"
 }

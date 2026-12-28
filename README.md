@@ -93,6 +93,7 @@ Antimatter heavily relies on these dependencies from first and third-party libra
 - [X] Symbol/method renaming
 - [X] Format file (Clean up the script)
 - [X] Multi-cursor editing
+- [ ] Find and replace in project
 
 ### Debugging/Testing, Files/Project management & Terminal
 - [x] File manager
@@ -104,7 +105,7 @@ Antimatter heavily relies on these dependencies from first and third-party libra
 - [x] Preferences
 - [x] Custom fonts
 - [ ] Custom themes
-- [ ] Persistent sidebar position *(Resets between sessions for the moment)*
+- [X] Persistent sidebar position
 
 ### Git
 - [x] Git clone
