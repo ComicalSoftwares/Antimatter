@@ -1,8 +1,8 @@
 import asyncio
-from functools import lru_cache
 import os
 import shutil
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 try:
@@ -399,7 +399,7 @@ class LspClient:
         try:
             await self._send(self._message(method, params, rid))
             return await asyncio.wait_for(future, timeout or self.REQUEST_TIMEOUT)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return None
         except Exception as e:
             print(f"[LSP] '{method}' failed: {e}")

@@ -2,11 +2,12 @@ import html
 import json
 import os
 import platform
-from pathlib import Path
 import re
 import subprocess
 import urllib.request
-from PyQt6.QtCore import QThread, Qt, pyqtSignal
+from pathlib import Path
+
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QColor, QIcon, QPixmap
 from PyQt6.QtWidgets import (
     QDialog,
@@ -18,8 +19,9 @@ from PyQt6.QtWidgets import (
     QTextBrowser,
     QVBoxLayout,
 )
-from i18n import t
+
 import theme
+from i18n import t
 
 CURRENT_VERSION = "2.2 | BETA"
 BASE_DIR = Path(__file__).resolve().parent

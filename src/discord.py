@@ -2,8 +2,10 @@
 
 import time
 from pathlib import Path
+
 from pypresence import Presence
 from PyQt6.QtWidgets import QInputDialog, QMessageBox
+
 from i18n import t
 
 RPC = None

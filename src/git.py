@@ -4,7 +4,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from PyQt6.QtCore import QDir, QPointF, QSettings, Qt, QThread, pyqtSignal
+from PyQt6.QtCore import QPointF, QSettings, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import (
     QComboBox,
@@ -18,9 +18,9 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSplitter,
-    QTabWidget,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QTextBrowser,
     QVBoxLayout,
     QWidget,
@@ -32,7 +32,6 @@ from i18n import t
 BASE_DIR = Path(__file__).resolve().parent
 ICON_PATH = str(BASE_DIR / "AppIcon.png")
 DEFAULT_BRANCH_LABEL = "Default (main/master)"
-
 
 class _GitWorker(QThread):
     completed = pyqtSignal(object, object)
@@ -826,10 +825,11 @@ def open_git_manager(parent_window=None):
 
     if not current_path or not os.path.exists(current_path):
         current_path = QFileDialog.getExistingDirectory(
-            parent_window, t("dialog.open_folder"), QDir.homePath()
+            parent_window, t("dialog.open_folder"), str(Path.home())
         )
         if not current_path:
             return
 
     dlg = GitManagerDialog(current_path, parent_window)
     dlg.exec()
+

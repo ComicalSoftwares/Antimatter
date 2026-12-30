@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from PyQt6.QtGui import QFont
 
 ASSETS = (Path(__file__).resolve().parent / "assets").as_posix()
@@ -407,4 +408,3 @@ progress_bar = f"""
         border-radius: 9px;
     }}
 """
-    

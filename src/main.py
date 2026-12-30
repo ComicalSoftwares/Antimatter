@@ -1,50 +1,52 @@
-import sys
 import os
 import platform
-import subprocess
 import shutil
+import subprocess
+import sys
 from pathlib import Path
-from PyQt6.QtCore import Qt, QDir, QUrl
+
+from PyQt6.QtCore import QDir, Qt, QUrl
 from PyQt6.QtGui import (
-    QIcon,
     QAction,
-    QKeySequence,
-    QFileSystemModel,
-    QDesktopServices,
-    QPixmap,
     QColor,
+    QDesktopServices,
+    QFileSystemModel,
+    QIcon,
+    QKeySequence,
+    QPixmap,
 )
 from PyQt6.QtWidgets import (
     QApplication,
-    QMainWindow,
-    QWidget,
-    QVBoxLayout,
-    QTabWidget,
+    QDockWidget,
     QFileDialog,
+    QGraphicsColorizeEffect,
+    QInputDialog,
+    QLabel,
+    QMainWindow,
+    QMenu,
     QMessageBox,
     QPushButton,
-    QTreeView,
-    QDockWidget,
-    QMenu,
-    QInputDialog,
     QStackedWidget,
-    QGraphicsColorizeEffect,
-    QLabel,
+    QTabWidget,
+    QTreeView,
+    QVBoxLayout,
+    QWidget,
 )
-import codeview
+
 import build
-import util
-import terminal
-import git
+import codeview
 import discord
-from issues import IssuesDialog
-from i18n import t, set_language
-import theme
+import git
 import settings
-import preferences
+import theme
+import util
+from i18n import set_language, t
 
 BASE_DIR = util.BASE_DIR
 icon_path = str(BASE_DIR / "AppIcon.png")
+
+def _is_sandboxed() -> bool:
+    return "FLATPAK_ID" in os.environ or Path("/.flatpak-info").exists()
 
 
 class AntimatterApp(QMainWindow):
@@ -189,6 +191,7 @@ class AntimatterApp(QMainWindow):
         term_layout = QVBoxLayout(self.terminal_container)
         term_layout.setContentsMargins(5, 5, 5, 5)
 
+        import terminal
         self.terminal_widget = terminal.AntimatterTerminal(self)
         term_layout.addWidget(self.terminal_widget)
 
@@ -660,6 +663,7 @@ class AntimatterApp(QMainWindow):
         return editor
 
     def open_preferences(self):
+        import preferences
         dlg = preferences.PreferencesDialog(self.settings, self)
         if not dlg.exec():
             return
@@ -917,6 +921,7 @@ class AntimatterApp(QMainWindow):
         self.toggle_sidebar()
 
     def issues(self):
+        from issues import IssuesDialog
         ed = self.get_current_editor()
         dlg = IssuesDialog(ed, self)
         dlg.exec()
@@ -927,7 +932,7 @@ class AntimatterApp(QMainWindow):
             ed.rename_symbol()
 
     def apply_edits_to_file(self, file_path, edits):
-        for widget, data in self.tabs_data.items():
+        for data in self.tabs_data.values():
             p = data.get("path")
             if p and os.path.abspath(p) == file_path:
                 data["editor"]._apply_text_edits(edits)
@@ -975,7 +980,7 @@ class AntimatterApp(QMainWindow):
 
     def _reload_open_tabs_from_disk(self, target_path=None):
         norm_target = os.path.abspath(target_path) if target_path else None
-        for widget, data in self.tabs_data.items():
+        for data in self.tabs_data.values():
             path = data.get("path")
             if not path or not os.path.exists(path):
                 continue

@@ -2,20 +2,20 @@
 
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
     QDialog,
-    QVBoxLayout,
+    QDialogButtonBox,
+    QFontComboBox,
     QFormLayout,
     QGroupBox,
-    QCheckBox,
-    QSpinBox,
-    QFontComboBox,
-    QComboBox,
-    QDialogButtonBox,
     QMessageBox,
+    QSpinBox,
+    QVBoxLayout,
 )
-from i18n import t, SUPPORTED_LANGUAGES
-import settings
+
 import theme
+from i18n import SUPPORTED_LANGUAGES, t
 
 
 class PreferencesDialog(QDialog):
@@ -82,8 +82,13 @@ class PreferencesDialog(QDialog):
                 self, t("pref.restart.title"), t("pref.restart.body")
             )
         )
+
+        def _restore_defaults():
+            import settings
+            self.load_values(settings.DEFAULTS)
+
         buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(
-            lambda: self.load_values(settings.DEFAULTS)
+            _restore_defaults
         )
 
         root = QVBoxLayout(self)

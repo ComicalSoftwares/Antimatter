@@ -3,8 +3,15 @@ import struct
 import sys
 
 import pyte
-from PyQt6.QtCore import QObject, QSocketNotifier, Qt, QThread, pyqtSignal
-from PyQt6.QtGui import QColor, QFontMetrics, QGuiApplication, QPen
+from PyQt6.QtCore import QObject, QRectF, QSocketNotifier, Qt, QThread, pyqtSignal
+from PyQt6.QtGui import (
+    QColor,
+    QFontMetrics,
+    QGuiApplication,
+    QPainter,
+    QPainterPath,
+    QPen,
+)
 from PyQt6.QtWidgets import QMenu, QVBoxLayout, QWidget
 
 import theme
@@ -265,9 +272,6 @@ class TerminalWidget(QWidget):
             self.update()
 
     def paintEvent(self, event):
-        from PyQt6.QtGui import QPainter, QPainterPath, QColor
-        from PyQt6.QtCore import QRectF
-
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 

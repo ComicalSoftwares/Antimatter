@@ -1,11 +1,12 @@
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
 import time
-from PyQt6.QtCore import QStandardPaths, Qt, QThread, pyqtSignal
+from pathlib import Path
+
+from PyQt6.QtCore import QStandardPaths, QThread, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -20,6 +21,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QVBoxLayout,
 )
+
 import theme
 from i18n import t
 
@@ -30,19 +32,33 @@ _PERCENT_RE = re.compile(r"(?<!\d)(\d{1,3})\s*%")
 _FRACTION_RE = re.compile(r"\[(\d+)\s*/\s*(\d+)\]")
 
 _BUILD_MILESTONES = (
-    # PyInstaller / general Python packaging
-    (re.compile(r"checking analysis|initializing module graph|collecting", re.I), 15),
-    (re.compile(r"analyzing\b|looking for dynamic libraries", re.I), 35),
-    (re.compile(r"processing (standard )?module|loading module hook", re.I), 55),
-    (re.compile(r"building pyz|building pkg|copying icon", re.I), 72),
-    (re.compile(r"building exe|building (bundle|app)|appending archive", re.I), 88),
-    (re.compile(r"completed successfully|successfully built|built wheel", re.I), 98),
-    # CMake / Make / Ninja / Cargo / pip
-    (re.compile(r"configuring done|generating done", re.I), 25),
-    (re.compile(r"downloading|resolving dependencies", re.I), 30),
-    (re.compile(r"compiling|building\b", re.I), 60),
-    (re.compile(r"linking\b|installing collected packages", re.I), 85),
+    (re.compile(r"checking analysis|initializing module graph|collecting", re.IGNORECASE), 15),
+    (re.compile(r"analyzing\b|looking for dynamic libraries", re.IGNORECASE), 35),
+    (re.compile(r"processing (standard )?module|loading module hook", re.IGNORECASE), 55),
+    (re.compile(r"building pyz|building pkg|copying icon", re.IGNORECASE), 72),
+    (re.compile(r"building exe|building (bundle|app)|appending archive", re.IGNORECASE), 88),
+    (re.compile(r"completed successfully|successfully built|built wheel", re.IGNORECASE), 98),
+    (re.compile(r"configuring done|generating done", re.IGNORECASE), 25),
+    (re.compile(r"downloading|resolving dependencies", re.IGNORECASE), 30),
+    (re.compile(r"compiling|building\b", re.IGNORECASE), 60),
+    (re.compile(r"linking\b|installing collected packages", re.IGNORECASE), 85),
 )
+
+_TEXTBOX_STYLE = theme.code
+_TEMPLATE_COMBO_STYLE = theme.settings
+_BUTTON_RADIUS_RULE = "QPushButton, QPushButton:hover { border-radius: 14px; }"
+_SECONDARY_BTN_STYLE = f"{theme.btn} {_BUTTON_RADIUS_RULE}"
+_CLOSE_BTN_STYLE = f"{theme.close_btn} {_BUTTON_RADIUS_RULE}"
+_PRIMARY_BTN_STYLE = (
+    f"QPushButton, QPushButton:hover {{ background-color: {theme.LINK}; color: #1e1e1e; "
+    f"font-weight: bold; border: none; padding: 8px 20px; border-radius: 14px; }}"
+)
+_COMPACT_PRIMARY_BTN_STYLE = (
+    f"QPushButton, QPushButton:hover {{ background-color: {theme.LINK}; color: #1e1e1e; "
+    f"font-weight: bold; border: none; padding: 6px 14px; border-radius: 14px; }}"
+)
+_FIELD_LABEL_STYLE = f"color: {theme.FG_BRIGHT}; font-weight: bold;"
+_SECTION_LABEL_STYLE = f"color: {theme.FG_DIM}; font-size: 12px; font-weight: bold;"
 
 
 def is_sandboxed() -> bool:
@@ -166,41 +182,52 @@ class TemplateEditorDialog(QDialog):
         self.setStyleSheet(f"background-color: {theme.BG_ALT}; color: {theme.FG_BRIGHT};")
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(10)
+
         form = QFormLayout()
+        form.setSpacing(8)
 
         self.name_edit = QLineEdit(self._template.get("name", ""))
         self.name_edit.setPlaceholderText(t("build.template.name_placeholder"))
-        self.name_edit.setStyleSheet(theme.settings)
+        self.name_edit.setStyleSheet(_TEXTBOX_STYLE)
 
         dest_row = QHBoxLayout()
+        dest_row.setSpacing(6)
         self.dest_edit = QLineEdit(self._template.get("dest", default_dest))
         self.dest_edit.setPlaceholderText(t("build.template.cwd_placeholder"))
+        self.dest_edit.setStyleSheet(_TEMPLATE_COMBO_STYLE)
         browse_btn = QPushButton(t("build.browse"))
-        browse_btn.setStyleSheet(theme.btn)
+        browse_btn.setStyleSheet(_SECONDARY_BTN_STYLE)
         browse_btn.clicked.connect(self._pick_dest)
         dest_row.addWidget(self.dest_edit, 1)
         dest_row.addWidget(browse_btn)
 
         self.cmd_edit = QPlainTextEdit(self._template.get("command", ""))
         self.cmd_edit.setPlaceholderText(t("build.template.command_placeholder"))
-        self.cmd_edit.setStyleSheet(theme.code)
+        self.cmd_edit.setStyleSheet(_TEXTBOX_STYLE)
 
-        form.addRow(t("build.template.name"), self.name_edit)
-        form.addRow(t("build.template.cwd"), dest_row)
-        form.addRow(t("build.template.command"), self.cmd_edit)
+        name_lbl = QLabel(t("build.template.name"))
+        name_lbl.setStyleSheet(_FIELD_LABEL_STYLE)
+        cwd_lbl = QLabel(t("build.template.cwd"))
+        cwd_lbl.setStyleSheet(_FIELD_LABEL_STYLE)
+        cmd_lbl = QLabel(t("build.template.command"))
+        cmd_lbl.setStyleSheet(_FIELD_LABEL_STYLE)
+
+        form.addRow(name_lbl, self.name_edit)
+        form.addRow(cwd_lbl, dest_row)
+        form.addRow(cmd_lbl, self.cmd_edit)
         layout.addLayout(form)
 
         btns = QHBoxLayout()
+        btns.setSpacing(8)
         btns.addStretch()
         cancel_btn = QPushButton(t("common.close"))
-        cancel_btn.setStyleSheet(theme.close_btn)
+        cancel_btn.setStyleSheet(_CLOSE_BTN_STYLE)
         cancel_btn.clicked.connect(self.reject)
 
         save_btn = QPushButton(t("build.template.save"))
-        save_btn.setStyleSheet(
-            f"background-color: {theme.LINK}; color: #1e1e1e; font-weight: bold; "
-            f"border: none; padding: 6px 14px; border-radius: 14px;"
-        )
+        save_btn.setStyleSheet(_COMPACT_PRIMARY_BTN_STYLE)
         save_btn.clicked.connect(self._save)
         btns.addWidget(cancel_btn)
         btns.addWidget(save_btn)
@@ -250,44 +277,55 @@ class BuildManagerDialog(QDialog):
         layout.setSpacing(8)
 
         tpl_row = QHBoxLayout()
-        tpl_row.addWidget(QLabel(t("build.template")))
+        tpl_row.setSpacing(6)
+        tpl_lbl = QLabel(t("build.template"))
+        tpl_lbl.setStyleSheet(_FIELD_LABEL_STYLE)
+        tpl_row.addWidget(tpl_lbl)
+
         self.template_combo = QComboBox()
-        self.template_combo.setStyleSheet(theme.settings)
+        self.template_combo.setStyleSheet(_TEMPLATE_COMBO_STYLE)
         self.template_combo.currentIndexChanged.connect(self._on_template_changed)
 
+        self.import_btn = QPushButton(t("build.import_txt"))
+        self.import_btn.setStyleSheet(_SECONDARY_BTN_STYLE)
+        self.import_btn.clicked.connect(self.import_txt_template)
+
         self.new_btn = QPushButton(t("build.new"))
-        self.new_btn.setStyleSheet(theme.btn)
+        self.new_btn.setStyleSheet(_SECONDARY_BTN_STYLE)
         self.new_btn.clicked.connect(self.create_template)
 
         self.edit_btn = QPushButton(t("build.edit"))
-        self.edit_btn.setStyleSheet(theme.btn)
+        self.edit_btn.setStyleSheet(_SECONDARY_BTN_STYLE)
         self.edit_btn.clicked.connect(self.edit_template)
 
-        self.import_btn = QPushButton(t("build.import_txt"))
-        self.import_btn.setStyleSheet(theme.btn)
-        self.import_btn.clicked.connect(self.import_txt_template)
-
         tpl_row.addWidget(self.template_combo, 1)
+        tpl_row.addWidget(self.import_btn)
         tpl_row.addWidget(self.new_btn)
         tpl_row.addWidget(self.edit_btn)
-        tpl_row.addWidget(self.import_btn)
         layout.addLayout(tpl_row)
 
         dest_row = QHBoxLayout()
-        dest_row.addWidget(QLabel(t("build.dest")))
+        dest_row.setSpacing(6)
+        dest_lbl = QLabel(t("build.dest"))
+        dest_lbl.setStyleSheet(_FIELD_LABEL_STYLE)
+        dest_row.addWidget(dest_lbl)
+
         self.dest_edit = QLineEdit(self.project_root)
-        self.dest_edit.setStyleSheet(theme.settings)
+        self.dest_edit.setStyleSheet(_TEMPLATE_COMBO_STYLE)
         dest_btn = QPushButton(t("build.browse"))
-        dest_btn.setStyleSheet(theme.btn)
+        dest_btn.setStyleSheet(_SECONDARY_BTN_STYLE)
         dest_btn.clicked.connect(self._browse_dest)
         dest_row.addWidget(self.dest_edit, 1)
         dest_row.addWidget(dest_btn)
         layout.addLayout(dest_row)
 
-        layout.addWidget(QLabel(t("build.logs")))
+        logs_lbl = QLabel(t("build.logs"))
+        logs_lbl.setStyleSheet(_SECTION_LABEL_STYLE)
+        layout.addWidget(logs_lbl)
+
         self.log_view = QPlainTextEdit()
         self.log_view.setReadOnly(True)
-        self.log_view.setStyleSheet(theme.terminal)
+        self.log_view.setStyleSheet(_TEXTBOX_STYLE)
         layout.addWidget(self.log_view, 1)
 
         self.progress_bar = QProgressBar()
@@ -297,19 +335,16 @@ class BuildManagerDialog(QDialog):
         layout.addWidget(self.progress_bar)
 
         bottom_row = QHBoxLayout()
+        bottom_row.setSpacing(8)
         self.status_label = QLabel(t("build.ready"))
         self.status_label.setStyleSheet(f"color: {theme.FG_DIM}; font-size: 12px;")
 
         self.cancel_btn = QPushButton(t("build.cancel"))
-        self.cancel_btn.setStyleSheet(theme.close_btn)
-        self.cancel_btn.setEnabled(False)
-        self.cancel_btn.clicked.connect(self.cancel_build)
+        self.cancel_btn.setStyleSheet(_CLOSE_BTN_STYLE)
+        self.cancel_btn.clicked.connect(self.quit_builder)
 
         self.build_btn = QPushButton(t("build.action"))
-        self.build_btn.setStyleSheet(
-            f"background-color: {theme.LINK}; color: #1e1e1e; font-weight: bold; "
-            f"border: none; padding: 8px 20px; border-radius: 14px;"
-        )
+        self.build_btn.setStyleSheet(_PRIMARY_BTN_STYLE)
         self.build_btn.clicked.connect(self.start_build)
 
         bottom_row.addWidget(self.status_label, 1)
@@ -426,7 +461,6 @@ class BuildManagerDialog(QDialog):
         self.progress_bar.setRange(0, 0)
         self.status_label.setText(t("build.status.running", name=tpl["name"]))
         self.build_btn.setEnabled(False)
-        self.cancel_btn.setEnabled(True)
         self._build_started_at = time.monotonic()
 
         worker = StreamBuildWorker(cmd, cwd, self)
@@ -440,6 +474,10 @@ class BuildManagerDialog(QDialog):
         if self._worker and self._worker.isRunning():
             self._worker.cancel()
 
+    def quit_builder(self):
+        self.cancel_build()
+        self.reject()
+
     def _on_build_finished(self, success: bool, code: int, message: str):
         elapsed = time.monotonic() - self._build_started_at
         worker = self._worker
@@ -449,7 +487,6 @@ class BuildManagerDialog(QDialog):
             worker.deleteLater()
 
         self.build_btn.setEnabled(True)
-        self.cancel_btn.setEnabled(False)
         self.progress_bar.setRange(0, 100)
 
         if success:

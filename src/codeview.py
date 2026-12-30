@@ -1,19 +1,22 @@
+import asyncio
+import builtins
+import keyword
 import os
 import re
-import asyncio
 import threading
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
+
 from PyQt6.QtCore import (
-    Qt,
+    QEasingCurve,
+    QObject,
+    QPropertyAnimation,
     QRect,
     QSize,
-    pyqtSignal,
-    QObject,
+    Qt,
     QTimer,
-    QEasingCurve,
-    QPropertyAnimation,
+    pyqtSignal,
 )
 from PyQt6.QtGui import (
     QColor,
@@ -25,26 +28,25 @@ from PyQt6.QtGui import (
     QTextFormat,
 )
 from PyQt6.QtWidgets import (
-    QWidget,
-    QPlainTextEdit,
-    QTextEdit,
-    QListWidget,
-    QMenu,
-    QHBoxLayout,
+    QDialog,
     QFrame,
-    QVBoxLayout,
+    QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
-    QToolButton,
-    QInputDialog,
+    QListWidget,
+    QMenu,
     QMessageBox,
-    QDialog,
+    QPlainTextEdit,
+    QTextEdit,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
 )
-from lsp import LspClient
-from i18n import t
+
 import theme
-import builtins
-import keyword
+from i18n import t
+from lsp import LspClient
 
 SKIP_DIRS = {
     ".git",

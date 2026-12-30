@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+
 from PyQt6.QtCore import QStandardPaths
 
 DEFAULTS = {

@@ -2,6 +2,7 @@ import os
 import re
 import subprocess
 import sys
+
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
@@ -14,8 +15,9 @@ from PyQt6.QtWidgets import (
     QTableWidgetItem,
     QVBoxLayout,
 )
-from i18n import t
+
 import theme
+from i18n import t
 
 
 class _RuffScanWorker(QThread):
