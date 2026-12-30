@@ -91,15 +91,16 @@ Antimatter heavily relies on these dependencies from first and third-party libra
 - [ ] Go to definition
 - [X] Find references
 - [X] Symbol/method renaming
-- [X] Format file (Clean up the script)
 - [X] Multi-cursor editing
-- [ ] Find and replace in project
+- [X] Find and replace in project
 
 ### Debugging/Testing, Files/Project management & Terminal
 - [x] File manager
 - [x] Live terminal
 - [x] Running scripts
 - [x] Issues finder
+- [x] Auto-fix issues
+- [X] Format file (Clean up the script)
 
 ### Customization
 - [x] Preferences
