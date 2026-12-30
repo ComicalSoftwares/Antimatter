@@ -522,9 +522,19 @@ class AntimatterApp(QMainWindow):
         task_menu = menubar.addMenu(t("menu.task"))
         if not build.is_sandboxed():
             self._add_menu_action(task_menu, "menu.task.run", self.Drun, "F5")
+            build_menu = menubar.addMenu(t("menu.build"))
             self._add_menu_action(
-                task_menu, "menu.task.build", build.compile, "Ctrl+F5"
+                build_menu, "menu.task.build", lambda: build.open_builder(self), "Ctrl+Shift+B"
             )
+            self._add_menu_action(
+                build_menu, "menu.build.new_template",
+                lambda: build.open_builder(self).create_template(),
+            )
+            self._add_menu_action(
+                build_menu, "menu.build.edit_template",
+                lambda: build.open_builder(self).edit_template(),
+            )
+
         self._add_menu_action(task_menu, "menu.task.issues", self.issues, "Ctrl+I")
         self._add_menu_action(
             task_menu, "menu.task.reformat", self.reformat_code, "Ctrl+Shift+R"

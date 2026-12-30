@@ -391,3 +391,20 @@ flat_button_style = f"""
         border: none;
     }}
 """
+progress_bar = f"""
+    QProgressBar {{
+        background-color: {BG};
+        color: {FG_BRIGHT};
+        border: 1px solid {BORDER};
+        border-radius: 10px;
+        text-align: center;
+        min-height: 20px;
+        font-family: 'Consolas', 'Monospace';
+        font-size: 11px;
+    }}
+    QProgressBar::chunk {{
+        background-color: {LINK};
+        border-radius: 9px;
+    }}
+"""
+    
