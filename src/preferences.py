@@ -85,6 +85,7 @@ class PreferencesDialog(QDialog):
 
         def _restore_defaults():
             import settings
+
             self.load_values(settings.DEFAULTS)
 
         buttons.button(QDialogButtonBox.StandardButton.RestoreDefaults).clicked.connect(
