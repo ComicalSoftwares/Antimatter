@@ -31,8 +31,7 @@
                 {
                     "type": "git",
                     "url": "https://github.com/ComicalSoftwares/Antimatter.git",
-                    "tag": "2.1",
-                    "commit": "cb34bc7dc512e2071fd3af65846437e96b232a4a"
+                    "commit": "6931e53f70d66ac8bd88a66954f56f6e1b1a1f10"
                 }
             ]
         }
