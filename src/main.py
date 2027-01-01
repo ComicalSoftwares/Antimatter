@@ -45,6 +45,7 @@ from i18n import set_language, t
 BASE_DIR = util.BASE_DIR
 icon_path = str(BASE_DIR / "AppIcon.png")
 
+
 def _is_sandboxed() -> bool:
     return "FLATPAK_ID" in os.environ or Path("/.flatpak-info").exists()
 
@@ -176,7 +177,6 @@ class AntimatterApp(QMainWindow):
         self.sidebar_dock.dockLocationChanged.connect(self._on_sidebar_location_changed)
         self.sidebar_dock.hide()
 
-
         # Tab bar
         self.tabs = QTabWidget()
         self.tabs.setTabsClosable(True)
@@ -192,6 +192,7 @@ class AntimatterApp(QMainWindow):
         term_layout.setContentsMargins(5, 5, 5, 5)
 
         import terminal
+
         self.terminal_widget = terminal.AntimatterTerminal(self)
         term_layout.addWidget(self.terminal_widget)
 
@@ -527,14 +528,19 @@ class AntimatterApp(QMainWindow):
             self._add_menu_action(task_menu, "menu.task.run", self.Drun, "F5")
             build_menu = menubar.addMenu(t("menu.build"))
             self._add_menu_action(
-                build_menu, "menu.task.build", lambda: build.open_builder(self), "Ctrl+Shift+B"
+                build_menu,
+                "menu.task.build",
+                lambda: build.open_builder(self),
+                "Ctrl+Shift+B",
             )
             self._add_menu_action(
-                build_menu, "menu.build.new_template",
+                build_menu,
+                "menu.build.new_template",
                 lambda: build.open_builder(self).create_template(),
             )
             self._add_menu_action(
-                build_menu, "menu.build.edit_template",
+                build_menu,
+                "menu.build.edit_template",
                 lambda: build.open_builder(self).edit_template(),
             )
 
@@ -664,6 +670,7 @@ class AntimatterApp(QMainWindow):
 
     def open_preferences(self):
         import preferences
+
         dlg = preferences.PreferencesDialog(self.settings, self)
         if not dlg.exec():
             return
@@ -846,12 +853,10 @@ class AntimatterApp(QMainWindow):
             )
             return False
         return True
-        
+
     def find_in_project(self):
         if not self.project_root or not os.path.isdir(self.project_root):
-            QMessageBox.information(
-                self, t("common.error"), t("dialog.open_folder")
-            )
+            QMessageBox.information(self, t("common.error"), t("dialog.open_folder"))
             return
         ed = self.get_current_editor()
         initial = ""
@@ -859,7 +864,9 @@ class AntimatterApp(QMainWindow):
             sel = ed.text.textCursor().selectedText()
             if "\u2029" not in sel:
                 initial = sel
-        dlg = codeview.ProjectFindReplaceDialog(self, initial_query=initial, parent=self)
+        dlg = codeview.ProjectFindReplaceDialog(
+            self, initial_query=initial, parent=self
+        )
         dlg.exec()
 
     def show_terminal(self):
@@ -922,6 +929,7 @@ class AntimatterApp(QMainWindow):
 
     def issues(self):
         from issues import IssuesDialog
+
         ed = self.get_current_editor()
         dlg = IssuesDialog(ed, self)
         dlg.exec()
