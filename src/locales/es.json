@@ -230,5 +230,7 @@
   "build.template.command": "Comando:",
   "build.template.command_placeholder": "pyinstaller --onefile main.py",
   "build.template.save": "Guardar plantilla",
-  "build.template.required": "El nombre de la plantilla y el comando son obligatorios."
+  "build.template.required": "El nombre de la plantilla y el comando son obligatorios.",
+  "code.ref": "{len(refs)} referencia(s) para «{symbol_name}»:",
+  "code.ref.title": "Referencias"
 }

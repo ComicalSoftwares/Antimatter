@@ -230,5 +230,7 @@
   "build.template.command": "Komut:",
   "build.template.command_placeholder": "pyinstaller --onefile main.py",
   "build.template.save": "Şablonu Kaydet",
-  "build.template.required": "Şablon adı ve komutu gereklidir."
+  "build.template.required": "Şablon adı ve komutu gereklidir.",
+  "code.ref": "'{symbol_name}' için {len(refs)} referans:",
+  "code.ref.title": "Referanslar"
 }

@@ -230,5 +230,7 @@
   "build.template.command": "Polecenie:",
   "build.template.command_placeholder": "pyinstaller --onefile main.py",
   "build.template.save": "Zapisz szablon",
-  "build.template.required": "Nazwa szablonu i polecenie są wymagane."
+  "build.template.required": "Nazwa szablonu i polecenie są wymagane.",
+  "code.ref": "{len(refs)} odwołanie(a) dla „{symbol_name}”:",
+  "code.ref.title": "Odwołania"
 }

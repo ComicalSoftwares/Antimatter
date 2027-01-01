@@ -230,5 +230,7 @@
   "build.template.command": "Commande :",
   "build.template.command_placeholder": "pyinstaller --onefile main.py",
   "build.template.save": "Enregistrer le modèle",
-  "build.template.required": "Le nom du modèle et la commande sont requis."
+  "build.template.required": "Le nom du modèle et la commande sont requis.",
+  "code.ref": "{len(refs)} référence(s) pour « {symbol_name} » :",
+  "code.ref.title": "Références"
 }

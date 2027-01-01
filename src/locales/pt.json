@@ -230,5 +230,7 @@
   "build.template.command": "Comando:",
   "build.template.command_placeholder": "pyinstaller --onefile main.py",
   "build.template.save": "Salvar modelo",
-  "build.template.required": "O nome do modelo e o comando são obrigatórios."
+  "build.template.required": "O nome do modelo e o comando são obrigatórios.",
+  "code.ref": "{len(refs)} referência(s) para '{symbol_name}':",
+  "code.ref.title": "Referências"
 }

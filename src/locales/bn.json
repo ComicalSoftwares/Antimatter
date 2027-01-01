@@ -230,5 +230,7 @@
   "build.template.command": "কমান্ড:",
   "build.template.command_placeholder": "pyinstaller --onefile main.py",
   "build.template.save": "টেমপ্লেট সংরক্ষণ করুন",
-  "build.template.required": "টেমপ্লেটের নাম এবং কমান্ড আবশ্যক।"
+  "build.template.required": "টেমপ্লেটের নাম এবং কমান্ড আবশ্যক।",
+  "code.ref": "'{symbol_name}'-এর জন্য {len(refs)}টি রেফারেন্স:",
+  "code.ref.title": "রেফারেন্স"
 }

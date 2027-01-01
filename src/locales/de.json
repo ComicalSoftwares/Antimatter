@@ -230,5 +230,7 @@
   "build.template.command": "Befehl:",
   "build.template.command_placeholder": "pyinstaller --onefile main.py",
   "build.template.save": "Vorlage speichern",
-  "build.template.required": "Vorlagenname und Befehl sind erforderlich."
+  "build.template.required": "Vorlagenname und Befehl sind erforderlich.",
+  "code.ref": "{len(refs)} Referenz(en) für „{symbol_name}“:",
+  "code.ref.title": "Referenzen"
 }

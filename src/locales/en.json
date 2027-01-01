@@ -230,5 +230,7 @@
   "build.template.command": "Command:",
   "build.template.command_placeholder": "pyinstaller --onefile main.py",
   "build.template.save": "Save Template",
-  "build.template.required": "Template name and command are required."
+  "build.template.required": "Template name and command are required.",
+  "code.ref": "{len(refs)} reference(s) for '{symbol_name}':",
+  "code.ref.title": "References"
 }
