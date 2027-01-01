@@ -28,7 +28,7 @@ Please follow these exact steps to submit your changes:
 2. Clone your fork locally.
 3. Make your changes locally.
 4. Sync your fork with the upstream repository to fetch the latest changes.
-6. Push your branch to GitHub.
+6. Push your changes to GitHub.
 6. Open a Pull Request (PR) explaining your changes, ensuring there are no merge conflicts.
 
 >[!Warning]
