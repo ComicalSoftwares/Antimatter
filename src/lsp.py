@@ -382,9 +382,7 @@ class LspClient:
                         "line": start["line"],
                         "character": start["character"],
                         "end_line": end.get("line", start["line"]),
-                        "end_character": end.get(
-                            "character", start["character"] + 1
-                        ),
+                        "end_character": end.get("character", start["character"] + 1),
                     }
                 )
         return refs
