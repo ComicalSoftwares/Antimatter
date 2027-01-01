@@ -25,9 +25,9 @@ A modern, fast, and responsive Python/Markdown IDE built using **Python and PyQt
 > [!WARNING]
 > Antimatter is currently in **BETA**. While absolutely usable as a daily driver, don't uninstall your main IDE just yet!
 > 
-> Antimatter is not meant for high-tier enterprise-grade workflow, it may be missing a lot of features corporate engineers and developers heavily rely on for their workflow.
+> Antimatter is not meant for enterprise-grade workflow, it might be missing a lot of features corporate engineers and developers heavily rely on for their work.
 > 
-> You can still fully switch over now, but just don't expect perfection... yet!
+> You can still fully switch over now, but don't expect perfection... yet!
 
 ## Features
 - Edit and run Python/Markdown scripts.
@@ -68,6 +68,7 @@ Antimatter heavily relies on these dependencies from first and third-party libra
 ## Screenshots
 > [!NOTE]
 > Screenshots may change as the IDE evolves.
+> Please note that the screenshots below are from Antimatter **1.7 Alpha** and were taken on **KDE Plasma**
 
 <img width="1180" height="808" alt="Welcome Screen" src="https://github.com/user-attachments/assets/c8a20a9e-023a-45dd-97ab-766e819acbb6" />
 <img width="1180" height="808" alt="Editing a Python Script" src="https://github.com/user-attachments/assets/88b86d99-f9f1-47b5-a7cb-170a8f0c679e" />
