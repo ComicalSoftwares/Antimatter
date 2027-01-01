@@ -33,6 +33,7 @@ BASE_DIR = Path(__file__).resolve().parent
 ICON_PATH = str(BASE_DIR / "AppIcon.png")
 DEFAULT_BRANCH_LABEL = "Default (main/master)"
 
+
 class _GitWorker(QThread):
     completed = pyqtSignal(object, object)
 
@@ -353,9 +354,7 @@ class GitManagerDialog(QDialog):
 
         def _err(err):
             msg = (
-                getattr(err, "stderr", None)
-                or getattr(err, "stdout", None)
-                or str(err)
+                getattr(err, "stderr", None) or getattr(err, "stdout", None) or str(err)
             )
             QMessageBox.critical(self, t("common.error"), msg)
             self.refresh_branches()
@@ -774,7 +773,11 @@ class GitManagerDialog(QDialog):
         )
 
     def do_pull(self):
-        raw = self.branch_combo.currentText().strip() or self._current_branch or DEFAULT_BRANCH_LABEL
+        raw = (
+            self.branch_combo.currentText().strip()
+            or self._current_branch
+            or DEFAULT_BRANCH_LABEL
+        )
         self._save_branch(raw)
 
         def _work():
@@ -791,7 +794,11 @@ class GitManagerDialog(QDialog):
         self._run_async(_work, on_done=_done)
 
     def do_push(self):
-        raw = self.branch_combo.currentText().strip() or self._current_branch or DEFAULT_BRANCH_LABEL
+        raw = (
+            self.branch_combo.currentText().strip()
+            or self._current_branch
+            or DEFAULT_BRANCH_LABEL
+        )
         self._save_branch(raw)
 
         def _work():
@@ -832,4 +839,3 @@ def open_git_manager(parent_window=None):
 
     dlg = GitManagerDialog(current_path, parent_window)
     dlg.exec()
-
