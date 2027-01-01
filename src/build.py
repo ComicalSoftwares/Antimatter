@@ -32,12 +32,30 @@ _PERCENT_RE = re.compile(r"(?<!\d)(\d{1,3})\s*%")
 _FRACTION_RE = re.compile(r"\[(\d+)\s*/\s*(\d+)\]")
 
 _BUILD_MILESTONES = (
-    (re.compile(r"checking analysis|initializing module graph|collecting", re.IGNORECASE), 15),
+    (
+        re.compile(
+            r"checking analysis|initializing module graph|collecting", re.IGNORECASE
+        ),
+        15,
+    ),
     (re.compile(r"analyzing\b|looking for dynamic libraries", re.IGNORECASE), 35),
-    (re.compile(r"processing (standard )?module|loading module hook", re.IGNORECASE), 55),
+    (
+        re.compile(r"processing (standard )?module|loading module hook", re.IGNORECASE),
+        55,
+    ),
     (re.compile(r"building pyz|building pkg|copying icon", re.IGNORECASE), 72),
-    (re.compile(r"building exe|building (bundle|app)|appending archive", re.IGNORECASE), 88),
-    (re.compile(r"completed successfully|successfully built|built wheel", re.IGNORECASE), 98),
+    (
+        re.compile(
+            r"building exe|building (bundle|app)|appending archive", re.IGNORECASE
+        ),
+        88,
+    ),
+    (
+        re.compile(
+            r"completed successfully|successfully built|built wheel", re.IGNORECASE
+        ),
+        98,
+    ),
     (re.compile(r"configuring done|generating done", re.IGNORECASE), 25),
     (re.compile(r"downloading|resolving dependencies", re.IGNORECASE), 30),
     (re.compile(r"compiling|building\b", re.IGNORECASE), 60),
@@ -95,7 +113,9 @@ def list_templates() -> list[dict]:
     return templates
 
 
-def save_template(name: str, command: str, dest: str = "", old_path: str | None = None) -> Path:
+def save_template(
+    name: str, command: str, dest: str = "", old_path: str | None = None
+) -> Path:
     if old_path and Path(old_path).exists():
         try:
             Path(old_path).unlink()
@@ -158,7 +178,9 @@ class StreamBuildWorker(QThread):
 
             rc = self._proc.wait()
             if self._cancelled:
-                self.finished_build.emit(False, rc if rc is not None else -1, t("build.cancelled"))
+                self.finished_build.emit(
+                    False, rc if rc is not None else -1, t("build.cancelled")
+                )
             elif rc == 0:
                 self.finished_build.emit(True, 0, t("task.build.success"))
             else:
@@ -170,16 +192,22 @@ class StreamBuildWorker(QThread):
 
 
 class TemplateEditorDialog(QDialog):
-    def __init__(self, template: dict | None = None, default_dest: str = "", parent=None):
+    def __init__(
+        self, template: dict | None = None, default_dest: str = "", parent=None
+    ):
         super().__init__(parent)
         self._template = template or {}
         self.result_template: dict | None = None
 
         self.setWindowTitle(
-            t("build.template.edit_title") if template else t("build.template.new_title")
+            t("build.template.edit_title")
+            if template
+            else t("build.template.new_title")
         )
         self.resize(560, 340)
-        self.setStyleSheet(f"background-color: {theme.BG_ALT}; color: {theme.FG_BRIGHT};")
+        self.setStyleSheet(
+            f"background-color: {theme.BG_ALT}; color: {theme.FG_BRIGHT};"
+        )
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
@@ -234,7 +262,9 @@ class TemplateEditorDialog(QDialog):
         layout.addLayout(btns)
 
     def _pick_dest(self):
-        folder = QFileDialog.getExistingDirectory(self, t("task.choose_dest"), self.dest_edit.text())
+        folder = QFileDialog.getExistingDirectory(
+            self, t("task.choose_dest"), self.dest_edit.text()
+        )
         if folder:
             self.dest_edit.setText(folder)
 
@@ -270,7 +300,9 @@ class BuildManagerDialog(QDialog):
 
         self.setWindowTitle(t("build.title"))
         self.resize(820, 540)
-        self.setStyleSheet(f"background-color: {theme.BG_ALT}; color: {theme.FG_BRIGHT};")
+        self.setStyleSheet(
+            f"background-color: {theme.BG_ALT}; color: {theme.FG_BRIGHT};"
+        )
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 12)
@@ -379,12 +411,16 @@ class BuildManagerDialog(QDialog):
                 self.dest_edit.setText(tpl["dest"])
 
     def _browse_dest(self):
-        folder = QFileDialog.getExistingDirectory(self, t("task.choose_dest"), self.dest_edit.text())
+        folder = QFileDialog.getExistingDirectory(
+            self, t("task.choose_dest"), self.dest_edit.text()
+        )
         if folder:
             self.dest_edit.setText(folder)
 
     def create_template(self):
-        dlg = TemplateEditorDialog(default_dest=self.dest_edit.text().strip(), parent=self)
+        dlg = TemplateEditorDialog(
+            default_dest=self.dest_edit.text().strip(), parent=self
+        )
         if dlg.exec() and dlg.result_template:
             self.reload_templates(select_path=dlg.result_template.get("_path"))
 
