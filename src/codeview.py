@@ -117,7 +117,14 @@ class ProjectFindReplaceDialog(QDialog):
         btn_close = QToolButton(text="×", toolTip=t("find.close"))
         for btn in (self.case_btn, self.regex_btn, btn_find, btn_close):
             btn.setStyleSheet(theme.flat_button_style)
-        for w in (self.find_edit, self.count_label, self.case_btn, self.regex_btn, btn_find, btn_close):
+        for w in (
+            self.find_edit,
+            self.count_label,
+            self.case_btn,
+            self.regex_btn,
+            btn_find,
+            btn_close,
+        ):
             row1.addWidget(w)
         root.addLayout(row1)
 
@@ -136,7 +143,6 @@ class ProjectFindReplaceDialog(QDialog):
         self.results_list = QListWidget(self)
         self.results_list.setStyleSheet(theme.finder)
         root.addWidget(self.results_list)
-
 
         self.status_label = QLabel("")
         root.addWidget(self.status_label)
@@ -167,7 +173,9 @@ class ProjectFindReplaceDialog(QDialog):
         if not root or not os.path.isdir(root):
             return
         for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
+            dirnames[:] = [
+                d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")
+            ]
             for fn in sorted(filenames):
                 p = os.path.join(dirpath, fn)
                 if Path(fn).suffix.lower() in TEXT_EXTS:
@@ -227,7 +235,11 @@ class ProjectFindReplaceDialog(QDialog):
             if len(self._results) >= 2000:
                 break
 
-        self.status_label.setText(t("find.project.matches").format(matches=len(self._results), files=file_count))
+        self.status_label.setText(
+            t("find.project.matches").format(
+                matches=len(self._results), files=file_count
+            )
+        )
 
     def _jump_to_item(self, _item):
         row = self.results_list.currentRow()
@@ -290,6 +302,7 @@ class ProjectFindReplaceDialog(QDialog):
 
         self.status_label.setText(t("replace.project.matches"))
         self.run_search()
+
 
 KEYWORDS = frozenset(keyword.kwlist)
 CONSTANTS = frozenset({"True", "False", "None"})
@@ -523,9 +536,7 @@ class AntimatterTextEdit(QPlainTextEdit):
             self.line_number_area.update()
 
     def add_cursor_line(self, delta_lines: int):
-        anchors = [
-            (self.textCursor().blockNumber(), self.textCursor().columnNumber())
-        ]
+        anchors = [(self.textCursor().blockNumber(), self.textCursor().columnNumber())]
         for sb, sc, _, _ in self._extra_cursors:
             anchors.append((sb, sc))
         last_b, last_c = anchors[-1]
@@ -650,16 +661,20 @@ class AntimatterTextEdit(QPlainTextEdit):
         if self._extra_cursors and not ctrl and not alt:
             if key == Qt.Key.Key_Backspace:
                 self._apply_multi_edit(
-                    lambda c: c.deletePreviousChar()
-                    if not c.hasSelection()
-                    else c.removeSelectedText()
+                    lambda c: (
+                        c.deletePreviousChar()
+                        if not c.hasSelection()
+                        else c.removeSelectedText()
+                    )
                 )
                 return
             if key == Qt.Key.Key_Delete:
                 self._apply_multi_edit(
-                    lambda c: c.deleteChar()
-                    if not c.hasSelection()
-                    else c.removeSelectedText()
+                    lambda c: (
+                        c.deleteChar()
+                        if not c.hasSelection()
+                        else c.removeSelectedText()
+                    )
                 )
                 return
             if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
@@ -1074,13 +1089,13 @@ class LspSignals(QObject):
 class ReferencesDialog(QDialog):
     def __init__(self, symbol_name, refs, on_jump, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(f"References — {symbol_name}")
+        self.setWindowTitle(t("code.ref.title"))
         self.resize(620, 320)
         self._refs = refs
         self._on_jump = on_jump
 
         layout = QVBoxLayout(self)
-        header = QLabel(f"{len(refs)} reference(s) for '{symbol_name}':")
+        header = QLabel(t("code.ref").format(count=len(refs), symbol_name=symbol_name))
         layout.addWidget(header)
 
         self.list_widget = QListWidget(self)
@@ -1523,9 +1538,7 @@ class AntimatterEditor(QFrame):
 
     def _on_references_ready(self, symbol, refs):
         if not refs:
-            QMessageBox.information(
-                self, t("menu.ref"), t("find.no_results")
-            )
+            QMessageBox.information(self, t("menu.ref"), t("find.no_results"))
             return
 
         win = self.window()
@@ -1534,9 +1547,7 @@ class AntimatterEditor(QFrame):
             if hasattr(win, "open_file_by_path"):
                 win.open_file_by_path(file_path)
             target_ed = (
-                win.get_current_editor()
-                if hasattr(win, "get_current_editor")
-                else self
+                win.get_current_editor() if hasattr(win, "get_current_editor") else self
             )
             if target_ed:
                 block = target_ed.text.document().findBlockByNumber(line)
